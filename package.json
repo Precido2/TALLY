@@ -1,0 +1,18 @@
+{
+  "name": "tally",
+  "version": "0.1.0",
+  "description": "Tally: a running tab for dev teams on Fiber. Merged PRs that pass fixed rules are paid instantly over a Fiber channel.",
+  "type": "module",
+  "private": true,
+  "engines": {
+    "node": ">=22.5"
+  },
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node --test src/*.test.js"
+  },
+  "dependencies": {
+    "@nervosnetwork/fiber-js": "0.10.1",
+    "yaml": "^2.9.1"
+  }
+}
