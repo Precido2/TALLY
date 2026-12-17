@@ -20,7 +20,9 @@ const NM_DIR = join(ROOT, "node_modules");
 
 const env = process.env;
 const PORT = Number(env.PORT || 8787);
-const DATA_DIR = env.DATA_DIR || join(ROOT, "data");
+const ON_VERCEL = Boolean(env.VERCEL);
+// Vercel functions have a read-only filesystem except /tmp (ephemeral, per instance).
+const DATA_DIR = env.DATA_DIR || (ON_VERCEL ? "/tmp/tally-data" : join(ROOT, "data"));
 const FIBER_RPC_URL = env.FIBER_RPC_URL || "http://127.0.0.1:8247";
 const CKB_RPC_URL = env.CKB_RPC_URL || "https://testnet.ckbapp.dev/";
 const FAUCET_URL = env.FAUCET_URL || "https://faucet-api.nervos.org/claim_events";
@@ -405,7 +407,7 @@ async function handleWebhook(req, res) {
 }
 
 // ---- router ----
-const server = http.createServer(async (req, res) => {
+async function handler(req, res) {
   // Cross-origin isolation is required for the contributor page's browser Fiber node (SharedArrayBuffer).
   res.setHeader("Cross-Origin-Opener-Policy", "same-origin");
   res.setHeader("Cross-Origin-Embedder-Policy", "require-corp");
@@ -463,34 +465,40 @@ const server = http.createServer(async (req, res) => {
     if (!res.headersSent) send(res, err.status || 500, { error: err.message || "internal error" });
     else res.end();
   }
-});
+}
+
+const server = http.createServer(handler);
 
 // ---- timers ----
-let processing = false;
-async function tickDue() {
-  if (processing) return;
-  processing = true;
-  try {
-    await engine.processDue();
-  } catch (err) {
-    log("processDue:", err.message);
-  } finally {
-    processing = false;
+if (!ON_VERCEL) {
+  let processing = false;
+  async function tickDue() {
+    if (processing) return;
+    processing = true;
+    try {
+      await engine.processDue();
+    } catch (err) {
+      log("processDue:", err.message);
+    } finally {
+      processing = false;
+    }
   }
-}
-setInterval(tickDue, 5000);
-if (GITHUB_TOKEN) {
-  setInterval(() => engine.sweep().catch((err) => log("sweep:", err.message)), SWEEP_INTERVAL_MS);
-  setTimeout(() => engine.sweep().catch((err) => log("sweep:", err.message)), 3000);
+  setInterval(tickDue, 5000);
+  if (GITHUB_TOKEN) {
+    setInterval(() => engine.sweep().catch((err) => log("sweep:", err.message)), SWEEP_INTERVAL_MS);
+    setTimeout(() => engine.sweep().catch((err) => log("sweep:", err.message)), 3000);
+  }
+
+  server.listen(PORT, () => {
+    log(`Tally listening on http://localhost:${PORT}`);
+    log(`  admin actions: ${ADMIN_TOKEN ? "enabled" : "DISABLED (set ADMIN_TOKEN)"}; github: ${GITHUB_TOKEN ? "configured" : "not configured"}; webhook secret: ${WEBHOOK_SECRET ? "set" : "not set"}`);
+    fiber
+      .nodeInfo()
+      .then((i) => log(`  fiber service node: ${i.node_name || "(unnamed)"} ${i.pubkey.slice(0, 16)}… peers=${fromHex(i.peers_count || "0x0")} channels=${fromHex(i.channel_count || "0x0")}`))
+      .catch((err) => log(`  fiber service node NOT reachable at ${FIBER_RPC_URL}: ${err.message}`));
+  });
+
 }
 
-server.listen(PORT, () => {
-  log(`Tally listening on http://localhost:${PORT}`);
-  log(`  admin actions: ${ADMIN_TOKEN ? "enabled" : "DISABLED (set ADMIN_TOKEN)"}; github: ${GITHUB_TOKEN ? "configured" : "not configured"}; webhook secret: ${WEBHOOK_SECRET ? "set" : "not set"}`);
-  fiber
-    .nodeInfo()
-    .then((i) => log(`  fiber service node: ${i.node_name || "(unnamed)"} ${i.pubkey.slice(0, 16)}… peers=${fromHex(i.peers_count || "0x0")} channels=${fromHex(i.channel_count || "0x0")}`))
-    .catch((err) => log(`  fiber service node NOT reachable at ${FIBER_RPC_URL}: ${err.message}`));
-});
-
-export { server, store, engine };
+export { server, store, engine, handler };
+export default handler;
