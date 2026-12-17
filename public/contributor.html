@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Contributor · Tally</title>
+<link rel="stylesheet" href="/css/app.css">
+</head>
+<body>
+<header class="site">
+  <div class="wrap">
+    <a class="brand" href="/"><span class="dot"></span>Tally</a>
+    <nav class="top">
+      <a href="/">Overview</a>
+      <a href="/team">Team</a>
+      <a href="/contributor">Contributor</a>
+      <a href="/verify">Verify log</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="wrap narrow">
+    <h1>Contributor</h1>
+    <p class="lede">This page runs a Fiber node inside your browser. It connects to the team's service node, accepts the payment channel the team opens to you, and pre-creates a pool of invoices so a payout can be sent the moment your PR is merged. No install, no app.</p>
+
+    <div id="alerts" class="stack" style="margin: 1.25rem 0"></div>
+
+    <div class="card" id="setup-card">
+      <h2>1. Who are you?</h2>
+      <p class="small muted">Enter the GitHub username that authors your pull requests. Payouts for your merged PRs are sent to the browser node on this page. Nothing is sent to GitHub.</p>
+      <form id="login-form" class="inline-form">
+        <input type="text" id="login-input" placeholder="GitHub username" autocomplete="off" spellcheck="false" aria-label="GitHub username">
+        <button type="submit" id="start-btn">Start my node</button>
+      </form>
+    </div>
+
+    <div class="card" id="node-card" hidden>
+      <div class="row between">
+        <h2 style="margin:0">2. Your browser node</h2>
+        <span id="node-badge" class="badge neutral">starting…</span>
+      </div>
+      <dl class="kv" style="margin-top: 1rem">
+        <dt>Fiber node</dt><dd id="k-pubkey" class="mono">–</dd>
+        <dt>Service node</dt><dd id="k-service">–</dd>
+        <dt>Channel</dt><dd id="k-channel">–</dd>
+        <dt>Testnet CKB address</dt><dd id="k-address" class="mono">–</dd>
+        <dt>Testnet CKB balance</dt><dd id="k-balance">–</dd>
+        <dt>Received over Fiber</dt><dd id="k-received">–</dd>
+        <dt>Invoice pool</dt><dd id="k-pool">–</dd>
+      </dl>
+      <div id="node-actions" class="row" style="margin-top: 1rem"></div>
+      <p class="tiny muted" style="margin: 1rem 0 0">Your Fiber key and CKB key are random testnet keys kept in this browser's localStorage only. Reloading this page keeps your node identity, channel and invoices.</p>
+    </div>
+
+    <div class="card" id="payouts-card" hidden>
+      <h2>3. Your payouts</h2>
+      <div id="payouts-body"></div>
+    </div>
+
+    <p class="small muted" style="margin-top: 1.5rem">Cross-origin isolated: <span id="coi">checking…</span>. This is required for the in-browser Fiber node (WebAssembly + shared memory).</p>
+  </div>
+</main>
+
+<footer class="site">
+  <div class="wrap">
+    <span>Tally · Fiber Network testnet · rules decide, not AI</span>
+    <span><a href="/verify">Public decision log</a></span>
+  </div>
+</footer>
+
+<script type="module" src="/js/contributor.js"></script>
+</body>
+</html>

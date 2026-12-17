@@ -310,7 +310,7 @@ export class Engine {
 
   // Polling fallback: look for merged PRs that have not been evaluated yet.
   async sweep() {
-    if (this.busy || !this.github.token) return;
+    if (this.busy) return;
     this.busy = true;
     try {
       const config = this.getConfig();

@@ -193,7 +193,7 @@ async function serviceWsAddr(pubkey) {
 // ---- API handlers ----
 const api = {
   async config(req, res) {
-    send(res, 200, { config: getConfig(), adminEnabled: Boolean(ADMIN_TOKEN), githubConfigured: Boolean(GITHUB_TOKEN), webhookConfigured: Boolean(WEBHOOK_SECRET) });
+    send(res, 200, { config: getConfig(), adminEnabled: Boolean(ADMIN_TOKEN), githubConfigured: Boolean(GITHUB_TOKEN), webhookConfigured: Boolean(WEBHOOK_SECRET), wsAddr: await serviceWsAddr(null) });
   },
 
   async saveConfig(req, res) {
@@ -243,7 +243,6 @@ const api = {
 
   async sweepNow(req, res) {
     if (!requireAdmin(req, res)) return;
-    if (!GITHUB_TOKEN) return send(res, 503, { error: "GITHUB_TOKEN is not set on the server." });
     await engine.sweep();
     send(res, 200, { ok: true, last: engine.lastSweep, error: engine.lastSweepError });
   },
@@ -272,7 +271,7 @@ const api = {
       const hash = String(inv.payment_hash || "").toLowerCase();
       const invoice = String(inv.invoice || "");
       const amount = Number(inv.amount);
-      if (!/^0x[0-9a-f]{64}$/.test(hash) || !/^fib[btd]1[0-9a-z]+$/.test(invoice) || !Number.isInteger(amount) || amount <= 0 || amount > 1e12) continue;
+      if (!/^0x[0-9a-f]{64}$/.test(hash) || !/^fib[btd][0-9]*1[0-9a-z]+$/.test(invoice) || !Number.isInteger(amount) || amount <= 0 || amount > 1e12) continue;
       good.push({ pubkey, login, payment_hash: hash, invoice, amount, size: SIZE_LABELS.includes(inv.size) ? inv.size : null });
     }
     store.setContributor(login, pubkey, address, lockScript);

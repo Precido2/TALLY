@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Team · Tally</title>
+<link rel="stylesheet" href="/css/app.css">
+</head>
+<body>
+<header class="site">
+  <div class="wrap">
+    <a class="brand" href="/"><span class="dot"></span>Tally</a>
+    <nav class="top">
+      <a href="/">Overview</a>
+      <a href="/team">Team</a>
+      <a href="/contributor">Contributor</a>
+      <a href="/verify">Verify log</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <div class="row between">
+      <div>
+        <h1 id="team-name">Team</h1>
+        <p class="lede" style="margin:0">Price card, reviewers, caps, channel status and live counters read from the Fiber service node.</p>
+      </div>
+      <div class="row">
+        <span id="admin-badge" class="badge neutral">admin off</span>
+        <button id="refresh-btn" class="secondary small">Refresh</button>
+      </div>
+    </div>
+
+    <div id="alerts" class="stack" style="margin: 1.25rem 0"></div>
+
+    <!-- Admin -->
+    <div class="card" id="admin-card" style="margin-top: 1.25rem">
+      <div class="card">
+        <div class="row between">
+          <div>
+            <h3 style="margin:0">Admin actions</h3>
+            <p class="small muted" style="margin:.2rem 0 0">Changing the rules, vetoing a payout and retrying a failed payout need the team's admin token. It is kept in this tab's sessionStorage only.</p>
+          </div>
+        </div>
+        <form id="admin-form" class="inline-form" style="margin-top:.85rem">
+          <input type="password" id="admin-input" placeholder="Admin token" autocomplete="off" aria-label="Admin token">
+          <button type="submit" class="secondary">Use token</button>
+          <button type="button" id="admin-clear" class="link">Clear</button>
+          <button type="button" id="sweep-btn" class="secondary" hidden>Check GitHub now</button>
+        </form>
+      </div>
+    </div>
+
+    <!-- Counters -->
+    <div class="section-title"><h2>Channel and counters</h2><span id="node-meta" class="small muted"></span></div>
+    <div id="node-body"></div>
+
+    <!-- Config -->
+    <div class="section-title"><h2>Rules</h2><span class="small muted">Saved to the team config and written to the decision log.</span></div>
+    <form id="config-form" class="card">
+      <div class="grid two">
+        <div class="field-group">
+          <label class="field" for="f-teamName">Team name</label>
+          <input type="text" id="f-teamName" name="teamName">
+        </div>
+        <div class="field-group">
+          <label class="field" for="f-defaultBranch">Default branch</label>
+          <input type="text" id="f-defaultBranch" name="defaultBranch">
+        </div>
+        <div class="field-group">
+          <label class="field" for="f-repos">Allowlisted repos (comma separated, owner/name)</label>
+          <input type="text" id="f-repos" name="repos">
+        </div>
+        <div class="field-group">
+          <label class="field" for="f-reviewers">Team reviewers (comma separated GitHub logins)</label>
+          <input type="text" id="f-reviewers" name="reviewers">
+        </div>
+      </div>
+
+      <h3 style="margin: 1.25rem 0 .5rem">Price card (CKB per merged PR)</h3>
+      <div class="grid four">
+        <div class="field-group"><label class="field" for="f-price-XS">XS</label><input type="number" step="0.01" min="0.01" id="f-price-XS"></div>
+        <div class="field-group"><label class="field" for="f-price-S">S</label><input type="number" step="0.01" min="0.01" id="f-price-S"></div>
+        <div class="field-group"><label class="field" for="f-price-M">M</label><input type="number" step="0.01" min="0.01" id="f-price-M"></div>
+        <div class="field-group"><label class="field" for="f-price-L">L</label><input type="number" step="0.01" min="0.01" id="f-price-L"></div>
+      </div>
+
+      <h3 style="margin: 1.25rem 0 .5rem">Limits</h3>
+      <div class="grid three">
+        <div class="field-group"><label class="field" for="f-minChangedLines">Minimum changed lines per PR</label><input type="number" step="1" min="0" id="f-minChangedLines"></div>
+        <div class="field-group"><label class="field" for="f-dailyCapPerContributor">Daily cap per contributor (CKB)</label><input type="number" step="0.01" min="0.01" id="f-dailyCapPerContributor"></div>
+        <div class="field-group"><label class="field" for="f-totalCapPerChannel">Total cap for the channel (CKB)</label><input type="number" step="0.01" min="0.01" id="f-totalCapPerChannel"></div>
+        <div class="field-group"><label class="field" for="f-vetoWindowMinutes">Veto window (minutes, 0 = instant payout)</label><input type="number" step="1" min="0" id="f-vetoWindowMinutes"></div>
+        <div class="field-group"><label class="field" for="f-channelFundingCkb">Channel funding per contributor (CKB, min 500)</label><input type="number" step="1" min="500" id="f-channelFundingCkb"></div>
+      </div>
+      <p class="tiny muted" style="margin:.75rem 0 1rem">A longer veto window means less instant payment: with 0 minutes the contributor is paid as soon as the merge is seen; with N minutes the admin can block the payout until N minutes after the merge.</p>
+      <div class="row">
+        <button type="submit" id="save-btn">Save rules</button>
+        <span id="config-msg" class="small muted"></span>
+      </div>
+    </form>
+
+    <!-- Payouts -->
+    <div class="section-title"><h2>Payouts</h2><span class="small muted" id="payouts-meta"></span></div>
+    <div class="card" id="payouts-card"></div>
+
+    <!-- PRs -->
+    <div class="section-title"><h2>Evaluated pull requests</h2><span class="small muted">Every evaluation is in the <a href="/verify">decision log</a>.</span></div>
+    <div class="card" id="prs-card"></div>
+
+    <!-- Contributors -->
+    <div class="section-title"><h2>Contributors</h2></div>
+    <div class="card" id="contributors-card"></div>
+  </div>
+</main>
+
+<footer class="site">
+  <div class="wrap">
+    <span>Tally · Fiber Network testnet · rules decide, not AI</span>
+    <span><a href="/verify">Public decision log</a></span>
+  </div>
+</footer>
+
+<script type="module" src="/js/team.js"></script>
+</body>
+</html>

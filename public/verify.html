@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Verify log · Tally</title>
+<link rel="stylesheet" href="/css/app.css">
+</head>
+<body>
+<header class="site">
+  <div class="wrap">
+    <a class="brand" href="/"><span class="dot"></span>Tally</a>
+    <nav class="top">
+      <a href="/">Overview</a>
+      <a href="/team">Team</a>
+      <a href="/contributor">Contributor</a>
+      <a href="/verify">Verify log</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="wrap narrow">
+    <h1>Decision log</h1>
+    <p class="lede">Every evaluation, pass or fail, and every payout is appended to a hash chain: each entry stores the SHA-256 of the previous entry plus its own content. Your browser recomputes the whole chain below. Nothing is trusted from the server.</p>
+
+    <div id="result" class="stack" style="margin: 1.25rem 0"></div>
+
+    <div class="row" style="margin-bottom: 1rem">
+      <button id="reverify-btn" class="secondary small">Re-fetch and verify again</button>
+      <button id="tamper-btn" class="secondary small">Simulate tampering (in this browser only)</button>
+    </div>
+
+    <div class="card" id="log-card"><div class="empty">Loading the log…</div></div>
+
+    <p class="tiny muted" style="margin-top:1rem">The hashing rule: <code>hash = SHA-256(prev + "\n" + JSON.stringify({seq, ts, type, data}))</code>, with <code>prev</code> = 64 zeros for the first entry. The same formula lives in <code>src/chain.js</code> on the server.</p>
+  </div>
+</main>
+
+<footer class="site">
+  <div class="wrap">
+    <span>Tally · Fiber Network testnet · rules decide, not AI</span>
+    <span><a href="/api/log">Raw log JSON</a></span>
+  </div>
+</footer>
+
+<script type="module" src="/js/verify.js"></script>
+</body>
+</html>

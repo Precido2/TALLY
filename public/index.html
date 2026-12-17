@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tally · a running tab for dev teams on Fiber</title>
+<link rel="stylesheet" href="/css/app.css">
+</head>
+<body>
+<header class="site">
+  <div class="wrap">
+    <a class="brand" href="/"><span class="dot"></span>Tally</a>
+    <nav class="top">
+      <a href="/">Overview</a>
+      <a href="/team">Team</a>
+      <a href="/contributor">Contributor</a>
+      <a href="/verify">Verify log</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="wrap narrow">
+    <div class="hero">
+      <h1>A running tab for dev teams on Fiber.</h1>
+      <p class="lede">A team funds one Fiber payment channel for its contributors. Each merged pull request that passes fixed rules is paid in about a second, in the amount set by a public price card. Rules decide, not AI. Every decision goes into a tamper-evident log.</p>
+      <div class="row">
+        <a class="btn" href="/contributor">Open the contributor page</a>
+        <a class="btn secondary" href="/team">Team dashboard</a>
+        <a class="btn secondary" href="/verify">Verify the log</a>
+      </div>
+    </div>
+
+    <div class="steps" style="margin-top: 2rem">
+      <div class="step">
+        <div class="n">1</div>
+        <h3>The team sets the rules</h3>
+        <p>Allowlisted repos, a reviewer list, a price card by size label (XS, S, M, L), a minimum diff size, a daily cap per contributor and a cap for the channel. A maintainer sets the size label <em>before</em> the work starts.</p>
+      </div>
+      <div class="step">
+        <div class="n">2</div>
+        <h3>A PR is merged</h3>
+        <p>GitHub tells Tally. Tally checks the merge commit's CI, the approving review from a different team member, the diff, the label timing and the caps. Every check, pass or fail, is written to the log with its reason.</p>
+      </div>
+      <div class="step">
+        <div class="n">3</div>
+        <h3>The contributor is paid</h3>
+        <p>The service node pays one of the invoices the contributor's browser node created earlier. The payment settles over the Fiber channel in about a second, with no on-chain transaction per payment.</p>
+      </div>
+    </div>
+
+    <section class="block">
+      <h2>Why a running tab, not a bounty</h2>
+      <p>Bounty platforms pay a lump sum per bounty. Tally is a running tab: the team funds a channel once, then many small payments go out, one per verified unit of work, with a hard cap, no per-payment blockchain fee, and the contributor paid within about a second of the merge.</p>
+      <div class="card">
+        <h3 style="margin-bottom:.6rem">The rules, in order</h3>
+        <ol class="small" style="margin:0; padding-left:1.2rem; display:grid; gap:.35rem">
+          <li>The PR was merged into the default branch of an allowlisted repo.</li>
+          <li>CI checks on the merge commit are green.</li>
+          <li>At least one approving review from a different person than the author, and that reviewer is on the team reviewer list.</li>
+          <li>The PR changes at least N lines (default 10) and its diff is not a duplicate of a PR already paid.</li>
+          <li>The price comes from the price card by size label (XS/S/M/L), set by a team member before the work started. Labels added later are ignored.</li>
+          <li>The daily cap per contributor and the total cap per channel are not exceeded.</li>
+          <li>Optional veto window: if the team sets one above zero, the admin can block a payout before it is sent. A longer window means less instant payment.</li>
+        </ol>
+      </div>
+    </section>
+
+    <section class="block">
+      <h2>Who it is for</h2>
+      <p>Small dev agencies and startups that pay freelancers, and open-source projects that pay contributors. Freelancers wait weeks for invoices; buyers fear paying for work that is not accepted. Tally closes both gaps with rules both sides can read.</p>
+      <p class="muted small">Tally runs on Fiber testnet with test CKB. Business model (planned, no numbers invented): a small percentage of volume or a flat monthly fee per team.</p>
+    </section>
+  </div>
+</main>
+
+<footer class="site">
+  <div class="wrap">
+    <span>Tally · Fiber Network testnet · rules decide, not AI</span>
+    <span><a href="/verify">Public decision log</a> · <a href="/api/health">API health</a></span>
+  </div>
+</footer>
+<script type="module">
+import { highlightNav } from "/js/common.js";
+highlightNav();
+</script>
+</body>
+</html>
