@@ -139,13 +139,34 @@ The server derives the peer id (`base58(0x12 0x20 + sha256(pubkey))`) and gives 
 - Set `GITHUB_TOKEN` (read access to the allowlisted repo) and `GITHUB_WEBHOOK_SECRET`.
 - Add a webhook on the repo: Payload URL `https://<host>/webhooks/github`, content type `application/json`, secret = `GITHUB_WEBHOOK_SECRET`, events: **Pull requests**, **Pull request reviews**, **Check suites**, **Pushes**. Deliveries are verified with `X-Hub-Signature-256` (HMAC-SHA256, constant-time compare).
 - Even without the webhook, with `GITHUB_TOKEN` set Tally polls the allowlisted repos every 20 s for merged PRs it has not evaluated yet (`SWEEP_INTERVAL_MS`). Without a token, an admin can press "Check GitHub now" (unauthenticated reads, 60 requests/hour).
+- **Labels.** Create the four size labels `XS`, `S`, `M`, `L` in the repo (Issues → Labels → New label). The price card uses those exact names.
+- **CI on the merge commit.** The repo does not ship a workflow file (it was pushed with a token that lacks the `workflow` scope). Add `.github/workflows/ci.yml` in the GitHub web UI (Actions → New workflow → set up a workflow yourself) with this content, so every PR and every merge commit on `main` gets a check run:
+
+```yaml
+name: ci
+on:
+  push:
+    branches: [main]
+  pull_request:
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm ci
+      - run: npm test
+```
+
 
 ### 4. The flow
 
 1. Maintainer creates an issue in the allowlisted repo and labels it `S` (or `XS`, `M`, `L`) **before** work starts.
 2. Contributor opens `/contributor`, enters their GitHub login, starts their node, clicks "Get 10,000 test CKB" if asked, and waits for the channel to become ready (about 2 minutes). Keep the page open.
 3. Contributor opens a PR that says `Closes #N`.
-4. A **different** team member reviews and approves it; CI runs on the PR and, after merge, on the merge commit (`push` to `main`, see `.github/workflows/ci.yml`).
+4. A **different** team member reviews and approves it; CI runs on the PR and, after merge, on the merge commit (`push` to `main`; see the workflow in GitHub setup above).
 5. The PR is merged. Within seconds the evaluation appears in the log and, if it passed, the payout is sent over Fiber and appears on the contributor page and team page.
 
 ## Configuration
@@ -211,5 +232,23 @@ src/
 public/
   index.html, team.html, contributor.html, verify.html
   css/app.css, js/common.js, js/team.js, js/contributor.js, js/verify.js
-.github/workflows/ci.yml   runs npm test on PRs and on pushes to main (the merge-commit CI)
 ```
+
+## Status of the end-to-end demo on GitHub
+
+What has been run against live testnet and live GitHub:
+
+- Service node `fnn` v0.10.1 on testnet, funded from the faucet, two peers.
+- Browser node (`fiber-js` 0.10.1 in a cross-origin isolated page) connected to the service node over WebSocket, auto-accepting a 500 CKB channel funded by the service node, reaching `ChannelReady` in about 100 s.
+- **Service node pays a browser-created invoice**: `send_payment` → `get_payment` = `Success` in 333 ms, fee 0, balances moved 400 → 399 CKB (service) and 0 → 1 CKB (browser side). This is the direction Tally needs, and it was the untested direction in the brief.
+- Contributor page: node start, registration, invoice pool (12 invoices: 3 per price tier), faucet claim, channel state, balance, payout table.
+- Team page: counters read from the node RPC; rules saved with the admin token and logged as `config_change`.
+- `/verify`: chain verified in the browser with WebCrypto; tamper simulation caught at the first changed entry.
+- Webhook endpoint: valid signature accepted, bad and missing signatures rejected (401).
+- Real GitHub reads against `Precido2/TALLY` (public repo, unauthenticated): pull request, reviews, check runs, diff hash, label timeline, closing issues.
+
+What has **not** been run live, and why:
+
+- **A full real-GitHub payout.** It needs (a) a check run on the merge commit, which needs the workflow file above (the push token has no `workflow` scope), (b) a size label on an issue before the PR opens (the push token has no issues/labels write permission, and no PR could be opened with it either), and (c) an approving review from a **second** GitHub account on the reviewer list (GitHub does not let an author approve their own PR). The branch `demo/changelog-helper` is already pushed with a 15-line helper script, ready for a PR.
+- The full payout state machine (evaluation → log → queued/awaiting → paid/failed → retry, veto window, caps, duplicate diff) is covered by 11 engine integration tests against an in-memory store and fake GitHub/Fiber clients.
+
