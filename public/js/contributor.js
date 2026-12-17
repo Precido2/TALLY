@@ -157,6 +157,7 @@ async function refresh() {
   try {
     const data = await api(`/api/contributors/${encodeURIComponent(state.login)}`);
     state.server = data;
+    if (state.error && state.error.startsWith("Could not reach")) state.error = null;
     try {
       state.peers = (await state.fiber.listPeers()).peers.length;
     } catch {}
