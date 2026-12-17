@@ -414,6 +414,19 @@ async function handler(req, res) {
   res.setHeader("Cross-Origin-Resource-Policy", "same-origin");
   res.setHeader("X-Content-Type-Options", "nosniff");
 
+  // On Vercel the rewrite in vercel.json passes the originally requested path as ?__p=, because the
+  // function can otherwise see the rewritten URL (/api/index) instead of the real one.
+  if (ON_VERCEL) {
+    const u = new URL(req.url, "http://localhost");
+    if (u.searchParams.has("__p")) {
+      const orig = "/" + u.searchParams.get("__p");
+      u.searchParams.delete("__p");
+      const qs = u.searchParams.toString();
+      req.url = orig + (qs ? "?" + qs : "");
+    } else if (u.pathname === "/api/index") {
+      req.url = "/";
+    }
+  }
   const url = new URL(req.url, "http://localhost");
   const path = url.pathname;
   const method = req.method;
