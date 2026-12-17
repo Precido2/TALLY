@@ -1,0 +1,47 @@
+# Tally, hosted: service node + app (+ optional Cloudflare tunnel).
+#   cp .env.docker.example .env   # fill it in
+#   docker compose up -d --build                      # local: http://localhost:8787
+#   docker compose --profile tunnel up -d --build     # public: also starts cloudflared
+# Only the app (8787) and the WebSocket listener (8249) are ever exposed. The fnn RPC (8247) has no
+# authentication and is never published to the host.
+services:
+  fnn:
+    build: ./deploy/fnn
+    restart: unless-stopped
+    environment:
+      FIBER_SECRET_KEY_PASSWORD: ${FIBER_SECRET_KEY_PASSWORD:?set FIBER_SECRET_KEY_PASSWORD in .env}
+    volumes:
+      - fnn-data:/data
+    expose: ["8247", "8248", "8249"]
+    ports:
+      - "8248:8248" # Fiber p2p, so other Fiber nodes can reach the service node (optional)
+
+  tally:
+    build: .
+    restart: unless-stopped
+    depends_on: [fnn]
+    environment:
+      FIBER_RPC_URL: http://fnn:8247
+      ADMIN_TOKEN: ${ADMIN_TOKEN:?set ADMIN_TOKEN in .env}
+      GITHUB_TOKEN: ${GITHUB_TOKEN:-}
+      GITHUB_WEBHOOK_SECRET: ${GITHUB_WEBHOOK_SECRET:-}
+      TEAM_REPOS: ${TEAM_REPOS:-}
+      TEAM_REVIEWERS: ${TEAM_REVIEWERS:-}
+      PUBLIC_WS_HOST: ${PUBLIC_WS_HOST:-}
+    volumes:
+      - tally-data:/data
+    ports:
+      - "127.0.0.1:8787:8787"
+
+  cloudflared:
+    profiles: ["tunnel"]
+    image: cloudflare/cloudflared:latest
+    restart: unless-stopped
+    command: tunnel --no-autoupdate run
+    environment:
+      TUNNEL_TOKEN: ${TUNNEL_TOKEN:?set TUNNEL_TOKEN in .env}
+    depends_on: [tally, fnn]
+
+volumes:
+  fnn-data:
+  tally-data:

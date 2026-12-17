@@ -30,6 +30,7 @@ const ADMIN_TOKEN = env.ADMIN_TOKEN || "";
 const GITHUB_TOKEN = env.GITHUB_TOKEN || "";
 const WEBHOOK_SECRET = env.GITHUB_WEBHOOK_SECRET || "";
 const FIBER_WS_ADDR = env.FIBER_WS_ADDR || ""; // override, e.g. /dns4/demo.example.com/tcp/443/wss/p2p/<peer id>
+const PUBLIC_WS_HOST = env.PUBLIC_WS_HOST || ""; // e.g. ws.example.com: browsers use /dns4/<host>/tcp/443/wss/p2p/<peer id>
 const SWEEP_INTERVAL_MS = Number(env.SWEEP_INTERVAL_MS || 20000);
 
 const log = (...a) => console.log(new Date().toISOString(), ...a);
@@ -189,6 +190,7 @@ async function serviceWsAddr(pubkey) {
   } catch {
     return null;
   }
+  if (PUBLIC_WS_HOST) return `/dns4/${PUBLIC_WS_HOST}/tcp/443/wss/p2p/${cachedPeerId}`;
   return `/ip4/127.0.0.1/tcp/8249/ws/p2p/${cachedPeerId}`;
 }
 
