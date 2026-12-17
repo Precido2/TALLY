@@ -60,7 +60,7 @@ function renderAlerts() {
   const a = [];
   if (!team.adminEnabled) a.push(`<div class="note warn"><strong>Admin actions are disabled.</strong> The server was started without <code>ADMIN_TOKEN</code>, so the rules can be viewed but not changed and payouts cannot be vetoed or retried.</div>`);
   if (!team.githubConfigured) a.push(`<div class="note info"><strong>GITHUB_TOKEN is not set.</strong> Tally reads GitHub without a token (60 requests an hour), so the 20-second polling is off. Use “Check GitHub now” after merging a PR.</div>`);
-  if (!team.webhookConfigured) a.push(`<div class="note info"><strong>GITHUB_WEBHOOK_SECRET is not set.</strong> The webhook endpoint is closed; Tally still polls the allowlisted repos every 20 seconds for merged PRs.</div>`);
+  if (!team.webhookConfigured) a.push(`<div class="note info"><strong>GITHUB_WEBHOOK_SECRET is not set.</strong> The webhook endpoint is closed. ${team.githubConfigured ? "Tally still polls the allowlisted repos every 20 seconds for merged PRs." : "With no GitHub token either, polling is off: use “Check GitHub now” after merging a PR."}</div>`);
   if (!team.node.ok) a.push(`<div class="note bad"><strong>The Fiber service node is not reachable.</strong> ${esc(team.node.error || "")} Start <code>fnn</code> and make sure <code>FIBER_RPC_URL</code> points at its RPC port.</div>`);
   if (team.sweep.error) a.push(`<div class="note bad"><strong>Last GitHub check failed.</strong> ${esc(team.sweep.error)}</div>`);
   $("alerts").innerHTML = a.join("");

@@ -1,0 +1,12 @@
+{
+  "teamName": "Tally demo team",
+  "repos": ["Precido2/TALLY"],
+  "defaultBranch": "main",
+  "reviewers": ["Precido2"],
+  "priceCard": { "XS": 1, "S": 2, "M": 5, "L": 10 },
+  "minChangedLines": 10,
+  "dailyCapPerContributor": 50,
+  "totalCapPerChannel": 400,
+  "vetoWindowMinutes": 0,
+  "channelFundingCkb": 500
+}
