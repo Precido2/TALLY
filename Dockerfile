@@ -22,6 +22,6 @@ RUN npm ci --omit=dev
 COPY src ./src
 COPY public ./public
 ENV NODE_ENV=production PORT=8787 FIBER_RPC_URL=http://127.0.0.1:8247 FIBER_WS_UPSTREAM=127.0.0.1:8249
-VOLUME /data
+# /data must be a persistent volume: a Railway Volume, or the named volume in docker-compose.yml
 EXPOSE 8787
 CMD ["/opt/init/start.sh"]
