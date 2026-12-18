@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Self-host guide · Tally</title>
+<link rel="stylesheet" href="/css/app.css">
+</head>
+<body>
+<header class="site"><div class="wrap">
+  <a class="brand" href="/"><span class="dot"></span>Tally</a>
+  <nav class="top"></nav>
+</div></header>
+<main><div class="wrap narrow">
+ <div class="page-head">
+  <h1>Run Tally for your team</h1>
+  <p class="lede">One Tally instance serves one team. You need Node 24, the Fiber node <code>fnn</code> v0.10.1 and a GitHub repo.</p>
+</div>
+<ol class="guide">
+  <li><div><h3>Install and start the app</h3><pre class="copy">npm install
+npm test
+ADMIN_TOKEN=choose-a-long-secret FIBER_RPC_URL=http://127.0.0.1:8247 npm start</pre><p class="where muted">Open http://localhost:8787. Without fnn the pages load but channel data shows an error.</p></div></li>
+  <li><div><h3>Run the Fiber node</h3><p>Download fnn v0.10.1 (not v0.11.0-rc1) from the nervosnetwork/fiber releases. Create its key, fund it from the testnet faucet, and enable the WebSocket listener on port 8249 for browser nodes.</p><pre class="copy">FIBER_SECRET_KEY_PASSWORD='choose-a-password' ./fnn -d &lt;data&gt; -c &lt;data&gt;/config.yml</pre></div></li>
+  <li><div><h3>Make it reachable</h3><p>For real contributors, put a TLS tunnel or VPS in front of port 8249 and set <code>FIBER_WS_ADDR</code> to the wss address.</p></div></li>
+  <li><div><h3>Connect GitHub</h3><p>Set <code>GITHUB_TOKEN</code> (read access) and <code>GITHUB_WEBHOOK_SECRET</code>. Add a webhook to <code>/webhooks/github</code> for pull requests, reviews, check suites and pushes. Create the labels XS, S, M and L.</p></div></li>
+  <li><div><h3>Add CI</h3><p>Add <code>.github/workflows/ci.yml</code> that runs on pushes to main and on pull requests, so the merge commit gets a check run.</p></div></li>
+  <li><div><h3>Set your rules</h3><p>Open the <a href="/team">team page</a> and enter your admin token. Set reviewers, the <a href="/pricing">price card</a>, caps and the veto window.</p></div></li>
+</ol>
+<div class="note warn" style="margin-top:2rem"><strong>Keep secrets out of the repo.</strong> Set tokens as environment variables on your host. Only placeholders belong in <code>.env.example</code>.</div>
+</div></main>
+<footer class="site"><div class="wrap"></div></footer>
+<script type="module">
+import { highlightNav } from "/js/common.js";
+highlightNav();
+for (const pre of document.querySelectorAll("pre.copy")) {
+  const b = document.createElement("button");
+  b.className = "copy-btn"; b.type = "button"; b.textContent = "Copy";
+  b.onclick = async () => { try { await navigator.clipboard.writeText(pre.innerText.replace(/^Copy\n?/, "")); b.textContent = "Copied"; } catch { b.textContent = "Press Ctrl+C"; } setTimeout(() => (b.textContent = "Copy"), 1500); };
+  pre.append(b);
+}
+</script>
+</body>
+</html>

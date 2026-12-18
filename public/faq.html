@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FAQ · Tally</title>
+<link rel="stylesheet" href="/css/app.css">
+</head>
+<body>
+<header class="site"><div class="wrap">
+  <a class="brand" href="/"><span class="dot"></span>Tally</a>
+  <nav class="top"></nav>
+</div></header>
+<main><div class="wrap narrow">
+ <div class="page-head"><h1>Questions</h1><p class="lede">Short answers about getting paid, safety and limits.</p></div>
+<details class="faq"><summary>Who decides if I get paid?</summary><p>Fixed rules, not a person or an AI. Every rule is a small function in the open-source code, and each decision is logged with a reason.</p></details>
+<details class="faq"><summary>What happens if my browser is closed at merge time?</summary><p>The payout waits as awaiting_contributor and is sent when your page reconnects. Your invoices stay valid for 7 days.</p></details>
+<details class="faq"><summary>Why do I need 100 CKB?</summary><p>Fiber requires the accepting side of a channel to lock a minimum amount. It is your bond, returned when the channel closes. On testnet the faucet gives it for free.</p></details>
+<details class="faq"><summary>Can a maintainer change the price after I start?</summary><p>No. Only a size label set by a team member before your PR opened counts. Later labels are ignored.</p></details>
+<details class="faq"><summary>Can I stop at any time?</summary><p>Yes. You can close the channel and your balance is settled back to you. The team's cap also limits how much can ever be paid.</p></details>
+<details class="faq"><summary>Can someone claim my GitHub login?</summary><p>Today the login is self-declared, so yes, this is a known limit. Binding it to GitHub sign-in is the next planned step.</p></details>
+<details class="faq"><summary>Is this real money?</summary><p>No. Tally runs on Fiber testnet with test CKB only.</p></details>
+<details class="faq"><summary>How do I know the log was not edited?</summary><p>Each entry includes the hash of the one before it. The verify page recomputes the whole chain in your browser, so you do not have to trust the server.</p></details>
+<details class="faq"><summary>What if my PR is rejected?</summary><p>The log lists every failing rule and why. Fix it and push again, or ask a maintainer to fix the label. Use the simulator to test before merging.</p></details>
+</div></main>
+<footer class="site"><div class="wrap"></div></footer>
+<script type="module">
+import { highlightNav } from "/js/common.js";
+highlightNav();
+
+</script>
+</body>
+</html>

@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How to use · Tally</title>
+<link rel="stylesheet" href="/css/app.css">
+</head>
+<body>
+<header class="site"><div class="wrap">
+  <a class="brand" href="/"><span class="dot"></span>Tally</a>
+  <nav class="top"></nav>
+</div></header>
+<main><div class="wrap narrow">
+ <div class="page-head">
+  <h1>How to use Tally</h1>
+  <p class="lede">Pick your role. Each guide is the full path from zero to a payout.</p>
+</div>
+<div class="tabs" role="tablist" aria-label="Role">
+  <button role="tab" id="t-con" aria-selected="true" aria-controls="p-con">I write code</button>
+  <button role="tab" id="t-team" aria-selected="false" aria-controls="p-team">I run a team</button>
+</div>
+
+<section id="p-con" role="tabpanel" aria-labelledby="t-con">
+<ol class="guide">
+  <li><div><h3>Find a sized issue</h3><p>Pick an issue that a maintainer already labeled XS, S, M or L. The label sets your price, and it only counts if it was added before your PR was opened.</p><p class="where muted">No label yet? Ask a maintainer to add one first. Labels added later are ignored.</p></div></li>
+  <li><div><h3>Start your node</h3><p>Open the <a href="/contributor">contributor page</a>, enter your GitHub login and start your in-browser Fiber node. This takes a few seconds.</p></div></li>
+  <li><div><h3>Get test CKB and wait for the channel</h3><p>If the page asks, press the faucet button. It gives your node the 100 CKB it must lock as a bond (returned when the channel closes). The channel opens in about 2 minutes.</p><p class="where muted">Keep the tab open until it says the channel is ready.</p></div></li>
+  <li><div><h3>Open a pull request</h3><p>Write <code>Closes #N</code> in the description so Tally can find the issue and its label. Change at least the team's minimum number of lines.</p></div></li>
+  <li><div><h3>Get it approved and merged</h3><p>A different team reviewer must approve, and CI must be green on the merge commit. You can check your odds first in the <a href="/simulator">simulator</a>.</p></div></li>
+  <li><div><h3>Watch the payout arrive</h3><p>Within seconds of the merge, the decision appears in the <a href="/activity">activity feed</a> and the payment lands in your channel. If your page was closed, it is sent when you reconnect (invoices last 7 days).</p></div></li>
+</ol>
+</section>
+
+<section id="p-team" role="tabpanel" aria-labelledby="t-team" hidden>
+<ol class="guide">
+  <li><div><h3>Run the app and the Fiber node</h3><p>Start Tally and an <code>fnn</code> v0.10.1 service node, then fund the node from the faucet. Step by step in the <a href="/self-host">self-host guide</a>.</p></div></li>
+  <li><div><h3>Connect GitHub</h3><p>Add the webhook (pull requests, reviews, check suites, pushes) and set <code>GITHUB_TOKEN</code>. Without the webhook, Tally checks for merged PRs every 20 seconds.</p></div></li>
+  <li><div><h3>Create the four size labels</h3><p>Add <code>XS</code>, <code>S</code>, <code>M</code> and <code>L</code> to the repo. Add the CI workflow so the merge commit gets a check run.</p></div></li>
+  <li><div><h3>Set the rules</h3><p>On the <a href="/team">team page</a>, enter your admin token, then set reviewers, the <a href="/pricing">price card</a>, minimum lines, caps and an optional veto window. Every change is written to the log.</p></div></li>
+  <li><div><h3>Label before work starts</h3><p>Label each issue before anyone opens a PR for it. Share the <a href="/contributor">contributor link</a> with your contributors.</p></div></li>
+  <li><div><h3>Review, merge, and keep an eye out</h3><p>Approve PRs from a second account. Use Veto or Retry on the team page if needed, and anyone can audit the <a href="/verify">log</a>.</p></div></li>
+</ol>
+</section>
+</div></main>
+<footer class="site"><div class="wrap"></div></footer>
+<script type="module">
+import { highlightNav } from "/js/common.js";
+highlightNav();
+const tabs = [...document.querySelectorAll("[role=tab]")];
+function pick(t) {
+  for (const b of tabs) {
+    const on = b === t;
+    b.setAttribute("aria-selected", on);
+    document.getElementById(b.getAttribute("aria-controls")).hidden = !on;
+  }
+  history.replaceState(null, "", "#" + (t.id === "t-team" ? "team" : "contributor"));
+}
+tabs.forEach((b) => b.addEventListener("click", () => pick(b)));
+if (location.hash === "#team") pick(tabs[1]);
+</script>
+</body>
+</html>

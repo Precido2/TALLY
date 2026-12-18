@@ -461,7 +461,7 @@ async function handler(req, res) {
     if (method !== "GET" && method !== "HEAD") return send(res, 405, "Method not allowed");
 
     // pages
-    const pages = { "/": "index.html", "/team": "team.html", "/contributor": "contributor.html", "/verify": "verify.html", "/log": "verify.html" };
+    const pages = { "/": "index.html", "/team": "team.html", "/contributor": "contributor.html", "/verify": "verify.html", "/log": "verify.html", "/how-to-use": "how-to-use.html", "/simulator": "simulator.html", "/pricing": "pricing.html", "/faq": "faq.html", "/self-host": "self-host.html", "/activity": "activity.html" };
     if (pages[path]) return serveFile(res, join(PUBLIC_DIR, pages[path]));
 
     // vendor files served straight from node_modules
