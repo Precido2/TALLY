@@ -258,6 +258,11 @@ export class Engine {
       return this.store.getPayout(p.id);
     } catch (err) {
       const msg = err.message || String(err);
+      // No route to the contributor's browser node usually means the browser is offline or has not reconnected yet.
+      // The payout waits and is retried every few seconds instead of being marked failed for good.
+      if (/failed to build route/i.test(msg)) {
+        return waiting(`no route to the contributor's browser node yet (is the contributor page open and connected?): ${msg}`);
+      }
       this.store.updatePayout(p.id, { status: "failed", error: msg, duration_ms: Date.now() - t0 });
       this.setPrStatus(p.repo, p.pr_number, "payout_failed", msg);
       this.store.appendLog("payout_failed", { payout_id: p.id, repo: p.repo, pr: p.pr_number, to: p.login, amount_ckb: shannonsToCkb(p.amount), error: msg });

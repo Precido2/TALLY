@@ -28,6 +28,7 @@ const state = {
   channelBusy: false,
   lastChannelTry: 0,
   lastPoolFill: 0,
+  lastReconnect: 0,
   lastPayoutCount: 0,
 };
 
@@ -161,6 +162,18 @@ async function refresh() {
     try {
       state.peers = (await state.fiber.listPeers()).peers.length;
     } catch {}
+
+    // The connection to the service node can drop (service restart, network change, sleeping laptop).
+    // Without it the service node cannot route a payout to this browser, so dial it again.
+    if (state.peers === 0 && state.wsAddr && Date.now() - state.lastReconnect > 10000) {
+      state.lastReconnect = Date.now();
+      try {
+        await state.fiber.connectPeer({ address: state.wsAddr, save: false });
+        state.peers = (await state.fiber.listPeers()).peers.length;
+      } catch (err) {
+        console.warn("reconnect to the service node failed", err);
+      }
+    }
 
     // Replenish the invoice pool when it runs low, or when new payouts appeared.
     const payoutCount = (data.payouts || []).length;

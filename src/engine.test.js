@@ -58,6 +58,7 @@ class FakeFiber {
     this.channels = [];
     this.sent = [];
     this.failNext = false;
+    this.noRoute = false;
   }
   async listChannels() {
     return this.channels;
@@ -69,6 +70,7 @@ class FakeFiber {
     this.channels.push({ channel_id: "0x" + "22".repeat(32), pubkey, state: { state_name: "ChannelReady" }, local_balance: "0xba43b7400", remote_balance: "0x0", channel_outpoint: "0x" + "33".repeat(32) + "00000000" });
   }
   async sendPayment({ invoice }) {
+    if (this.noRoute) throw new Error("send_payment: Send payment error: Failed to build route, Insufficient balance: max outbound liquidity 0 is insufficient");
     this.sent.push(invoice);
     if (this.failNext) {
       this.failNext = false;
@@ -258,4 +260,22 @@ test("sweep evaluates merged PRs that have not been seen yet", async () => {
   await engine.sweep();
   assert.equal(store.listPayouts().length, 1);
   assert.equal(store.listPayouts()[0].status, "paid");
+});
+
+test("a payout with no route to the browser node waits, then is paid once the browser reconnects", async () => {
+  const { store, fiber, engine } = setup();
+  addContributor(store, fiber);
+  fiber.noRoute = true;
+  const r = await engine.evaluatePull("acme/site", 7);
+  assert.equal(r.status, "awaiting_contributor");
+  assert.equal(store.listPayouts()[0].status, "awaiting_contributor");
+  await engine.processDue(); // still offline: still waiting, not failed, not logged twice
+  assert.equal(store.listPayouts()[0].status, "awaiting_contributor");
+  fiber.noRoute = false; // the browser reconnects
+  await engine.processDue();
+  assert.equal(store.listPayouts()[0].status, "paid");
+  const types = store.getLog().map((e) => e.type);
+  assert.equal(types.filter((t) => t === "payout_waiting").length, 1);
+  assert.equal(types.filter((t) => t === "payout_failed").length, 0);
+  assert.equal(types[types.length - 1], "payout");
 });
