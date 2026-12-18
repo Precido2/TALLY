@@ -6,7 +6,7 @@ A dev team (agency, startup, or open-source project) funds a Fiber payment chann
 
 ## Who it is for
 
-- Small dev agencies and startups that pay freelancers.
+- Small development agencies and startups that pay freelancers.
 - Open-source projects that pay contributors.
 
 **Pain:** freelancers wait weeks for invoices; buyers fear paying for work that isn't accepted. Tally closes both gaps with rules both sides can read.
