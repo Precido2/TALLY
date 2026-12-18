@@ -44,10 +44,11 @@ const swap = (from, to) => {
   if (!cfg.includes(from)) throw new Error(`bundled config.yml changed upstream, cannot find: ${from}`);
   cfg = cfg.replace(from, to);
 };
-swap('listening_addr: "/ip4/0.0.0.0/tcp/8228"', 'listening_addr: "/ip4/0.0.0.0/tcp/8248"\n  listening_addrs:\n    - "/ip4/0.0.0.0/tcp/8249/ws"\n  announced_node_name: "tally-service"');
+// The WebSocket listener and the RPC stay on 127.0.0.1: only the Tally app talks to them. The app passes
+// browser WebSocket connections through to port 8249, so nothing else needs to be public.
+swap('listening_addr: "/ip4/0.0.0.0/tcp/8228"', 'listening_addr: "/ip4/0.0.0.0/tcp/8248"\n  listening_addrs:\n    - "/ip4/127.0.0.1/tcp/8249/ws"\n  announced_node_name: "tally-service"');
 swap("announce_listening_addr: true", "announce_listening_addr: false");
-// The RPC has no authentication. It listens on all interfaces INSIDE the compose network only;
-// docker-compose.yml never publishes port 8247 to the host.
-swap('listening_addr: "127.0.0.1:8227"', 'listening_addr: "0.0.0.0:8247"');
+// The RPC has no authentication, so it must never be reachable from outside the container.
+swap('listening_addr: "127.0.0.1:8227"', 'listening_addr: "127.0.0.1:8247"');
 writeFileSync(join(DATA, "config.yml"), cfg);
-console.log("[init] wrote config.yml (p2p 8248, websocket 8249, rpc 8247)");
+console.log("[init] wrote config.yml (p2p 8248, websocket 8249 and rpc 8247 (the last two on 127.0.0.1))");

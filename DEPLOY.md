@@ -1,52 +1,52 @@
-# Hosting Tally (Docker)
+# Hosting Tally
 
-Runs the service node (`fnn` v0.10.1), the Tally app and, optionally, a Cloudflare tunnel on one machine
-(a small VPS or any computer that stays on). It cannot run on a serverless host such as Vercel: `fnn`
-needs a long-running process and a disk.
+Tally runs as **one container**: the Fiber service node (`fnn` v0.10.1) and the web app together, behind **one
+public port (8787)**. The app passes browser WebSocket connections through to `fnn`, so you need one public
+address, not two. It cannot run on a serverless host such as Vercel, because `fnn` needs a long-running process
+and a disk.
 
-## 1. Configure
+What the container needs:
+- an environment variable `FIBER_SECRET_KEY_PASSWORD` (long random string; keep it, losing it loses the node's funds)
+- a **persistent volume mounted at `/data`** (the node's keys, channels and the Tally database live there; without
+  it every redeploy creates a new node and loses its channels)
+- a public HTTPS URL that supports WebSockets, pointing at port 8787
+
+## Option A: a Docker host (Railway, Render, Fly, a VPS)
+
+1. Create a project from this GitHub repo. The root `Dockerfile` is detected automatically.
+2. Add a volume mounted at `/data`.
+3. Set variables: `FIBER_SECRET_KEY_PASSWORD`, `ADMIN_TOKEN`, `TEAM_REPOS=Precido2/TALLY`, and `GITHUB_TOKEN`,
+   `GITHUB_WEBHOOK_SECRET` when you do the GitHub part.
+4. Expose port 8787 and generate a public domain. The domain is detected automatically on Railway, Render and Fly.
+   On any other host set `PUBLIC_WS_HOST=<your domain without https://>`.
+5. Watch the deploy log: the first start prints the service node's testnet address and asks the faucet for 10,000 CKB.
+   If the claim failed, claim 10,000 CKB for that address by hand. Each contributor channel takes 500 CKB.
+
+## Option B: your own computer plus a free tunnel (no domain needed)
 
 ```bash
-cp .env.docker.example .env
-```
-
-Fill in `.env`: `FIBER_SECRET_KEY_PASSWORD` (long random string, keep it), `ADMIN_TOKEN`, and the GitHub
-values if you use them. Leave `PUBLIC_WS_HOST` and `TUNNEL_TOKEN` empty for a local run.
-
-## 2. Start
-
-```bash
+cp .env.docker.example .env        # set FIBER_SECRET_KEY_PASSWORD and ADMIN_TOKEN
 docker compose up -d --build
-docker compose logs -f fnn      # first start prints the service node's testnet address and claims faucet CKB
+docker compose logs -f tally       # shows the node address and the faucet claim
 ```
 
-On first start the `fnn` container creates its CKB key, asks the Nervos faucet for 10,000 test CKB, and
-writes `config.yml`. If the faucet claim failed, claim 10,000 CKB for the address by hand
-(`docker compose exec fnn cat /data/address.txt`). Each contributor channel takes 500 CKB.
+Local use: http://localhost:8787/team and http://localhost:8787/contributor.
 
-Check it: `docker compose exec fnn curl -s localhost:8247 -H 'Content-Type: application/json' -d '{"jsonrpc":"2.0","id":1,"method":"node_info","params":[]}'`
-and open http://localhost:8787/team (the channel panel should no longer show an error).
+For a public URL: `docker compose --profile tunnel up -d`, then `docker compose logs tunnel` and find the
+`https://something.trycloudflare.com` address. Put that hostname (no `https://`) in `.env` as `PUBLIC_WS_HOST`
+and run `docker compose up -d` again. The address changes every time the tunnel restarts, so this is for a
+demo recording or a short session, not for the submission link.
 
-## 3. Make it public (Cloudflare tunnel)
+## Check it
 
-1. Cloudflare Zero Trust -> Networks -> Tunnels -> create a tunnel, copy its token into `TUNNEL_TOKEN`.
-2. Add two public hostnames to that tunnel:
-   - `tally.example.com` -> `http://tally:8787` (the app)
-   - `ws.example.com` -> `http://fnn:8249` (the Fiber WebSocket listener browsers connect to)
-3. Set `PUBLIC_WS_HOST=ws.example.com` in `.env`. The app then hands browsers
-   `/dns4/ws.example.com/tcp/443/wss/p2p/<peer id>`; the peer id is derived for you.
-4. `docker compose --profile tunnel up -d --build`
-5. GitHub webhook payload URL: `https://tally.example.com/webhooks/github`.
+- `/team`: the channel panel shows real node data, not the "Is fnn running?" error.
+- `/contributor`: enter a GitHub login and click "Start my node".
+- Open the contributor channel before the demo (about 2 minutes to `ChannelReady`), never live.
 
-Only the app and the WebSocket port are exposed. The `fnn` RPC (8247) has no authentication and is never
-published to the host. Do not publish it, and do not point a hosted app at a node RPC over the internet.
-
-## 4. Before the demo
-
-Open the contributor channel in advance (about 2 minutes to reach `ChannelReady`), never live. Back up the
-`fnn-data` volume and keep `FIBER_SECRET_KEY_PASSWORD`: without them the node's funds are lost.
+The `fnn` RPC (8247) has no authentication. It listens on `127.0.0.1` inside the container and is never exposed.
 
 ## Status
 
-The init script and generated config were tested against the real `fnn` v0.10.1 binary (it accepts the
-config and key). The Docker builds, the compose stack and the tunnel have **not** been run end to end.
+Tested: the first-start script and the generated `config.yml` against the real `fnn` v0.10.1 binary (it accepts
+the config and key), and the WebSocket pass-through against a stand-in WebSocket server. **Not tested:** the
+Docker build, a real host, or a browser node connecting through the pass-through to a live `fnn`.

@@ -1,6 +1,7 @@
 // Tally HTTP server: pages, JSON API, GitHub webhook receiver, and background timers.
 // Plain node:http, no framework. Run with: npm start
 import http from "node:http";
+import net from "node:net";
 import { readFileSync, existsSync, statSync } from "node:fs";
 import { join, extname, dirname, normalize } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -30,7 +31,11 @@ const ADMIN_TOKEN = env.ADMIN_TOKEN || "";
 const GITHUB_TOKEN = env.GITHUB_TOKEN || "";
 const WEBHOOK_SECRET = env.GITHUB_WEBHOOK_SECRET || "";
 const FIBER_WS_ADDR = env.FIBER_WS_ADDR || ""; // override, e.g. /dns4/demo.example.com/tcp/443/wss/p2p/<peer id>
-const PUBLIC_WS_HOST = env.PUBLIC_WS_HOST || ""; // e.g. ws.example.com: browsers use /dns4/<host>/tcp/443/wss/p2p/<peer id>
+// Public hostname browsers use to reach the Fiber WebSocket. The app passes WebSocket upgrades through to fnn
+// (see below), so this is normally the same host as the site. Set PUBLIC_WS_HOST, or it is detected on Railway,
+// Render and Fly. Browsers then use /dns4/<host>/tcp/443/wss/p2p/<peer id>.
+const PUBLIC_WS_HOST = env.PUBLIC_WS_HOST || env.RAILWAY_PUBLIC_DOMAIN || env.RENDER_EXTERNAL_HOSTNAME || (env.FLY_APP_NAME ? `${env.FLY_APP_NAME}.fly.dev` : "");
+const WS_UPSTREAM = env.FIBER_WS_UPSTREAM || "127.0.0.1:8249"; // fnn's WebSocket listener
 const SWEEP_INTERVAL_MS = Number(env.SWEEP_INTERVAL_MS || 20000);
 
 const log = (...a) => console.log(new Date().toISOString(), ...a);
@@ -483,6 +488,25 @@ async function handler(req, res) {
 }
 
 const server = http.createServer(handler);
+
+// Browser Fiber nodes dial the service node over WebSocket. Hosts that give you one public address (Railway, Render,
+// Fly, a single tunnel) can only reach this app, so it passes WebSocket upgrades straight through to fnn's listener.
+server.on("upgrade", (req, socket, head) => {
+  const [host, port] = WS_UPSTREAM.split(":");
+  const upstream = net.connect(Number(port), host, () => {
+    let raw = `${req.method} ${req.url} HTTP/${req.httpVersion}\r\n`;
+    for (let i = 0; i < req.rawHeaders.length; i += 2) raw += `${req.rawHeaders[i]}: ${req.rawHeaders[i + 1]}\r\n`;
+    upstream.write(raw + "\r\n");
+    if (head.length) upstream.write(head);
+    socket.pipe(upstream);
+    upstream.pipe(socket);
+  });
+  const close = () => { socket.destroy(); upstream.destroy(); };
+  upstream.on("error", close);
+  socket.on("error", close);
+  upstream.on("close", close);
+  socket.on("close", close);
+});
 
 // ---- timers ----
 if (!ON_VERCEL) {
