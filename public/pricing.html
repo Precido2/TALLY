@@ -4,14 +4,27 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Price card · Tally</title>
+<meta name="description" content="What each size of merged PR pays, and how long a funded channel lasts.">
+<meta name="theme-color" content="#0b7a5a">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+<link rel="manifest" href="/assets/site.webmanifest">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Tally">
+<meta property="og:title" content="Price card · Tally">
+<meta property="og:description" content="What each size of merged PR pays, and how long a funded channel lasts.">
+<meta property="og:image" content="/assets/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<script>try{var t=localStorage.getItem("tally.theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");document.documentElement.dataset.theme=t}catch(e){}</script>
 <link rel="stylesheet" href="/css/app.css">
 </head>
 <body>
-<header class="site"><div class="wrap">
-  <a class="brand" href="/"><span class="dot"></span>Tally</a>
-  <nav class="top"></nav>
-</div></header>
-<main><div class="wrap narrow">
+<a class="skip" href="#view">Skip to content</a>
+<div id="progress" aria-hidden="true"></div>
+<header class="site" id="site-header"></header>
+<main id="view" tabindex="-1" data-script="/js/pages/pricing.js">
+<div class="wrap narrow">
  <div class="page-head">
   <h1>Price card</h1>
   <p class="lede">What each size of merged PR pays, and how many a funded channel can cover. Prices are public so contributors know them before they start.</p>
@@ -23,26 +36,10 @@
   <div id="out"></div>
 </div>
 <p class="tiny muted">Amounts are CKB on testnet. A size label must be set by a team member before the work starts.</p>
-</div></main>
-<footer class="site"><div class="wrap"></div></footer>
-<script type="module">
-import { highlightNav } from "/js/common.js";
-highlightNav();
-const $ = (id) => document.getElementById(id);
-const sizes = ["XS", "S", "M", "L"], hint = { XS: "typo or tiny fix", S: "small change", M: "feature or bigger fix", L: "large piece of work" };
-let cfg = { priceCard: { XS: 1, S: 2, M: 5, L: 10 }, dailyCapPerContributor: 50, totalCapPerChannel: 400, channelFundingCkb: 500 };
-function draw() {
-  $("cards").innerHTML = sizes.map((s) => `<div class="stat"><div class="label">${s}</div><div class="value">${cfg.priceCard[s]} CKB</div><div class="sub">${hint[s]}</div></div>`).join("");
-  $("counts").innerHTML = sizes.map((s) => `<div class="field-group"><label class="field" for="c${s}">${s} PRs per month</label><input id="c${s}" type="number" min="0" value="${{ XS: 4, S: 6, M: 3, L: 1 }[s]}"></div>`).join("");
-  $("counts").addEventListener("input", calc); calc();
-}
-function calc() {
-  const total = sizes.reduce((a, s) => a + Number($("c" + s).value || 0) * cfg.priceCard[s], 0);
-  const n = sizes.reduce((a, s) => a + Number($("c" + s).value || 0), 0);
-  const per = Math.floor(cfg.totalCapPerChannel / Math.max(total, 1) * 10) / 10;
-  $("out").innerHTML = `<div class="grid three"><div class="stat"><div class="label">Spend per month</div><div class="value">${total} CKB</div><div class="sub">${n} merged PRs</div></div><div class="stat"><div class="label">Channel cap</div><div class="value">${cfg.totalCapPerChannel} CKB</div><div class="sub">from ${cfg.channelFundingCkb} CKB funding</div></div><div class="stat"><div class="label">Channel lasts</div><div class="value">${total ? per + " mo" : "–"}</div><div class="sub">at this pace</div></div></div>${total > cfg.totalCapPerChannel ? '<div class="note warn" style="margin-top:1rem">This pace passes the channel cap in under a month. Raise the cap or fund more.</div>' : ""}`;
-}
-fetch("/api/config").then((r) => r.json()).then((d) => { cfg = { ...cfg, ...d.config }; }).catch(() => {}).finally(draw);
-</script>
+</div>
+</main>
+<footer class="site" id="site-footer"></footer>
+<div id="toast" role="status" aria-live="polite"></div>
+<script type="module" src="/js/shell.js"></script>
 </body>
 </html>

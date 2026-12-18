@@ -72,6 +72,11 @@ Every evaluation — pass or fail — is appended to the hash-chained log with t
 
 ## Pages
 
+The site is a single-page shell (`public/js/shell.js`): the header, footer and theme are built once and switching pages swaps only the content, so nothing reloads and the contributor's in-browser Fiber node keeps running. Light and dark themes follow the system setting and can be toggled in the header.
+
+- `/how-it-works` — a full visual walkthrough: system diagram, the eleven-step journey, an interactive Fiber channel, the seven rules, the payout life cycle, the hash chain, who controls what, safety nets and a glossary.
+- `/hosting` — managed hosting for teams that cannot self-host (planned for mainnet; not live yet).
+
 - `/` — overview: what Tally is, the three steps, the rules, who it is for.
 - `/team` — price card, reviewers, caps, minimum lines, veto window, channel funding; live node counters and channel list read from RPC; payouts with Veto / Retry; evaluated PRs with the reason; contributors. Editing needs the admin token.
 - `/contributor` — starts the in-browser Fiber node, shows the CKB address and faucet button, channel state, invoice pool, balance, received-over-Fiber, payout history.

@@ -10,7 +10,10 @@ const POOL_PER_AMOUNT = 3;
 const INVOICE_EXPIRY_SECONDS = 7 * 86400;
 const PENDING_STATES = ["NegotiatingFunding", "CollaboratingFundingTx", "SigningCommitments", "AwaitingTxSignatures", "AwaitingChannelReady"];
 
-const $ = (id) => document.getElementById(id);
+// This page stays alive while you browse other pages (the app shell detaches its content instead of destroying it),
+// so every lookup is scoped to this page's own container and never touches another page's elements.
+const root = (window.__tallyRoutes && window.__tallyRoutes["/contributor"]) || document.querySelector('[data-route="/contributor"]');
+const $ = (id) => root.querySelector("#" + id);
 const state = {
   fiber: null,
   started: false,

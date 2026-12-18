@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 64" role="img" aria-label="Tally">
+  <rect width="64" height="64" rx="15" fill="#0b7a5a"/>
+  <g stroke="#ffffff" stroke-width="5.5" stroke-linecap="round"><path d="M17 15v34M26.5 15v34M36 15v34M45.5 15v34"/></g>
+  <path d="M11 42L53 22" stroke="#ffc857" stroke-width="5.5" stroke-linecap="round"/>
+  <text x="80" y="45" font-family="Avenir Next, Segoe UI, system-ui, sans-serif" font-size="38" font-weight="750" letter-spacing="-1.2" fill="#0d1722">Tally</text>
+</svg>

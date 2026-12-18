@@ -4,14 +4,27 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>How to use · Tally</title>
+<meta name="description" content="Step-by-step guides for contributors and teams: from a sized issue to a payout.">
+<meta name="theme-color" content="#0b7a5a">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+<link rel="manifest" href="/assets/site.webmanifest">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Tally">
+<meta property="og:title" content="How to use · Tally">
+<meta property="og:description" content="Step-by-step guides for contributors and teams: from a sized issue to a payout.">
+<meta property="og:image" content="/assets/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<script>try{var t=localStorage.getItem("tally.theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");document.documentElement.dataset.theme=t}catch(e){}</script>
 <link rel="stylesheet" href="/css/app.css">
 </head>
 <body>
-<header class="site"><div class="wrap">
-  <a class="brand" href="/"><span class="dot"></span>Tally</a>
-  <nav class="top"></nav>
-</div></header>
-<main><div class="wrap narrow">
+<a class="skip" href="#view">Skip to content</a>
+<div id="progress" aria-hidden="true"></div>
+<header class="site" id="site-header"></header>
+<main id="view" tabindex="-1" data-script="/js/pages/how-to-use.js">
+<div class="wrap narrow">
  <div class="page-head">
   <h1>How to use Tally</h1>
   <p class="lede">Pick your role. Each guide is the full path from zero to a payout.</p>
@@ -42,22 +55,10 @@
   <li><div><h3>Review, merge, and keep an eye out</h3><p>Approve PRs from a second account. Use Veto or Retry on the team page if needed, and anyone can audit the <a href="/verify">log</a>.</p></div></li>
 </ol>
 </section>
-</div></main>
-<footer class="site"><div class="wrap"></div></footer>
-<script type="module">
-import { highlightNav } from "/js/common.js";
-highlightNav();
-const tabs = [...document.querySelectorAll("[role=tab]")];
-function pick(t) {
-  for (const b of tabs) {
-    const on = b === t;
-    b.setAttribute("aria-selected", on);
-    document.getElementById(b.getAttribute("aria-controls")).hidden = !on;
-  }
-  history.replaceState(null, "", "#" + (t.id === "t-team" ? "team" : "contributor"));
-}
-tabs.forEach((b) => b.addEventListener("click", () => pick(b)));
-if (location.hash === "#team") pick(tabs[1]);
-</script>
+</div>
+</main>
+<footer class="site" id="site-footer"></footer>
+<div id="toast" role="status" aria-live="polite"></div>
+<script type="module" src="/js/shell.js"></script>
 </body>
 </html>

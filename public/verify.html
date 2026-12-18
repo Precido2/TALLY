@@ -3,24 +3,28 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Verify log · Tally</title>
+<title>Verify the log · Tally</title>
+<meta name="description" content="Recompute Tally&#x27;s hash-chained decision log in your own browser.">
+<meta name="theme-color" content="#0b7a5a">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+<link rel="manifest" href="/assets/site.webmanifest">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Tally">
+<meta property="og:title" content="Verify the log · Tally">
+<meta property="og:description" content="Recompute Tally&#x27;s hash-chained decision log in your own browser.">
+<meta property="og:image" content="/assets/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<script>try{var t=localStorage.getItem("tally.theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");document.documentElement.dataset.theme=t}catch(e){}</script>
 <link rel="stylesheet" href="/css/app.css">
 </head>
 <body>
-<header class="site">
-  <div class="wrap">
-    <a class="brand" href="/"><span class="dot"></span>Tally</a>
-    <nav class="top">
-      <a href="/">Overview</a>
-      <a href="/team">Team</a>
-      <a href="/contributor">Contributor</a>
-      <a href="/verify">Verify log</a>
-    </nav>
-  </div>
-</header>
-
-<main>
-  <div class="wrap narrow">
+<a class="skip" href="#view">Skip to content</a>
+<div id="progress" aria-hidden="true"></div>
+<header class="site" id="site-header"></header>
+<main id="view" tabindex="-1" data-script="/js/verify.js">
+<div class="wrap narrow">
     <h1>Decision log</h1>
     <p class="lede">Every evaluation, pass or fail, and every payout is appended to a hash chain: each entry stores the SHA-256 of the previous entry plus its own content. Your browser recomputes the whole chain below. Nothing is trusted from the server.</p>
 
@@ -36,14 +40,8 @@
     <p class="tiny muted" style="margin-top:1rem">The hashing rule: <code>hash = SHA-256(prev + "\n" + JSON.stringify({seq, ts, type, data}))</code>, with <code>prev</code> = 64 zeros for the first entry. The same formula lives in <code>src/chain.js</code> on the server.</p>
   </div>
 </main>
-
-<footer class="site">
-  <div class="wrap">
-    <span>Tally · Fiber Network testnet · rules decide, not AI</span>
-    <span><a href="/api/log">Raw log JSON</a></span>
-  </div>
-</footer>
-
-<script type="module" src="/js/verify.js"></script>
+<footer class="site" id="site-footer"></footer>
+<div id="toast" role="status" aria-live="polite"></div>
+<script type="module" src="/js/shell.js"></script>
 </body>
 </html>

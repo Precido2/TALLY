@@ -50,21 +50,10 @@ export function timeAgo(iso) {
   return `${Math.round(s / 86400)}d ago`;
 }
 
-const NAV = [["/how-to-use", "How to use"], ["/simulator", "Simulator"], ["/team", "Team"], ["/contributor", "Contributor"], ["/activity", "Activity"], ["/verify", "Verify log"]];
-const MORE = [["/pricing", "Price card"], ["/faq", "FAQ"], ["/self-host", "Self-host guide"], ["/api/health", "API health"]];
-
-// Builds the shared nav and footer links on every page, and marks the current page.
+// The header, footer and active-link state are owned by the app shell (/js/shell.js). Page scripts still call
+// this, so it only asks the shell to refresh the active link.
 export function highlightNav() {
-  const path = location.pathname === "/log" ? "/verify" : location.pathname;
-  const nav = document.querySelector("nav.top");
-  if (nav) {
-    nav.setAttribute("aria-label", "Main");
-    nav.innerHTML = NAV.map(([h, t]) => `<a href="${h}"${h === path ? ' class="active" aria-current="page"' : ""}>${t}</a>`).join("");
-  }
-  const foot = document.querySelector("footer.site .wrap");
-  if (foot) {
-    foot.innerHTML = `<span>Tally on Fiber testnet. Rules decide, not AI.</span><span class="foot-links">${MORE.map(([h, t]) => `<a href="${h}">${t}</a>`).join("")}</span>`;
-  }
+  if (typeof window !== "undefined" && window.__tallyUpdateNav) window.__tallyUpdateNav();
 }
 
 // Renders a friendly error box inside a container element.

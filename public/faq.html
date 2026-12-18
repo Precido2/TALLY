@@ -4,14 +4,27 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>FAQ · Tally</title>
+<meta name="description" content="Short answers about getting paid, safety and limits.">
+<meta name="theme-color" content="#0b7a5a">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+<link rel="manifest" href="/assets/site.webmanifest">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Tally">
+<meta property="og:title" content="FAQ · Tally">
+<meta property="og:description" content="Short answers about getting paid, safety and limits.">
+<meta property="og:image" content="/assets/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<script>try{var t=localStorage.getItem("tally.theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");document.documentElement.dataset.theme=t}catch(e){}</script>
 <link rel="stylesheet" href="/css/app.css">
 </head>
 <body>
-<header class="site"><div class="wrap">
-  <a class="brand" href="/"><span class="dot"></span>Tally</a>
-  <nav class="top"></nav>
-</div></header>
-<main><div class="wrap narrow">
+<a class="skip" href="#view">Skip to content</a>
+<div id="progress" aria-hidden="true"></div>
+<header class="site" id="site-header"></header>
+<main id="view" tabindex="-1">
+<div class="wrap narrow">
  <div class="page-head"><h1>Questions</h1><p class="lede">Short answers about getting paid, safety and limits.</p></div>
 <details class="faq"><summary>Who decides if I get paid?</summary><p>Fixed rules, not a person or an AI. Every rule is a small function in the open-source code, and each decision is logged with a reason.</p></details>
 <details class="faq"><summary>What happens if my browser is closed at merge time?</summary><p>The payout waits as awaiting_contributor and is sent when your page reconnects. Your invoices stay valid for 7 days.</p></details>
@@ -22,12 +35,10 @@
 <details class="faq"><summary>Is this real money?</summary><p>No. Tally runs on Fiber testnet with test CKB only.</p></details>
 <details class="faq"><summary>How do I know the log was not edited?</summary><p>Each entry includes the hash of the one before it. The verify page recomputes the whole chain in your browser, so you do not have to trust the server.</p></details>
 <details class="faq"><summary>What if my PR is rejected?</summary><p>The log lists every failing rule and why. Fix it and push again, or ask a maintainer to fix the label. Use the simulator to test before merging.</p></details>
-</div></main>
-<footer class="site"><div class="wrap"></div></footer>
-<script type="module">
-import { highlightNav } from "/js/common.js";
-highlightNav();
-
-</script>
+</div>
+</main>
+<footer class="site" id="site-footer"></footer>
+<div id="toast" role="status" aria-live="polite"></div>
+<script type="module" src="/js/shell.js"></script>
 </body>
 </html>

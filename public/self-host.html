@@ -4,14 +4,27 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Self-host guide · Tally</title>
+<meta name="description" content="Run Tally for your own team: app, Fiber node, GitHub and rules.">
+<meta name="theme-color" content="#0b7a5a">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+<link rel="manifest" href="/assets/site.webmanifest">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Tally">
+<meta property="og:title" content="Self-host guide · Tally">
+<meta property="og:description" content="Run Tally for your own team: app, Fiber node, GitHub and rules.">
+<meta property="og:image" content="/assets/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<script>try{var t=localStorage.getItem("tally.theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");document.documentElement.dataset.theme=t}catch(e){}</script>
 <link rel="stylesheet" href="/css/app.css">
 </head>
 <body>
-<header class="site"><div class="wrap">
-  <a class="brand" href="/"><span class="dot"></span>Tally</a>
-  <nav class="top"></nav>
-</div></header>
-<main><div class="wrap narrow">
+<a class="skip" href="#view">Skip to content</a>
+<div id="progress" aria-hidden="true"></div>
+<header class="site" id="site-header"></header>
+<main id="view" tabindex="-1" data-script="/js/pages/self-host.js">
+<div class="wrap narrow">
  <div class="page-head">
   <h1>Run Tally for your team</h1>
   <p class="lede">One Tally instance serves one team. You need Node 24, the Fiber node <code>fnn</code> v0.10.1 and a GitHub repo.</p>
@@ -27,17 +40,10 @@ ADMIN_TOKEN=choose-a-long-secret FIBER_RPC_URL=http://127.0.0.1:8247 npm start</
   <li><div><h3>Set your rules</h3><p>Open the <a href="/team">team page</a> and enter your admin token. Set reviewers, the <a href="/pricing">price card</a>, caps and the veto window.</p></div></li>
 </ol>
 <div class="note warn" style="margin-top:2rem"><strong>Keep secrets out of the repo.</strong> Set tokens as environment variables on your host. Only placeholders belong in <code>.env.example</code>.</div>
-</div></main>
-<footer class="site"><div class="wrap"></div></footer>
-<script type="module">
-import { highlightNav } from "/js/common.js";
-highlightNav();
-for (const pre of document.querySelectorAll("pre.copy")) {
-  const b = document.createElement("button");
-  b.className = "copy-btn"; b.type = "button"; b.textContent = "Copy";
-  b.onclick = async () => { try { await navigator.clipboard.writeText(pre.innerText.replace(/^Copy\n?/, "")); b.textContent = "Copied"; } catch { b.textContent = "Press Ctrl+C"; } setTimeout(() => (b.textContent = "Copy"), 1500); };
-  pre.append(b);
-}
-</script>
+</div>
+</main>
+<footer class="site" id="site-footer"></footer>
+<div id="toast" role="status" aria-live="polite"></div>
+<script type="module" src="/js/shell.js"></script>
 </body>
 </html>

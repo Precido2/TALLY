@@ -3,24 +3,28 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Team · Tally</title>
+<title>Team dashboard · Tally</title>
+<meta name="description" content="Price card, reviewers, caps, channel status and payouts for your team.">
+<meta name="theme-color" content="#0b7a5a">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+<link rel="manifest" href="/assets/site.webmanifest">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Tally">
+<meta property="og:title" content="Team dashboard · Tally">
+<meta property="og:description" content="Price card, reviewers, caps, channel status and payouts for your team.">
+<meta property="og:image" content="/assets/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<script>try{var t=localStorage.getItem("tally.theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");document.documentElement.dataset.theme=t}catch(e){}</script>
 <link rel="stylesheet" href="/css/app.css">
 </head>
 <body>
-<header class="site">
-  <div class="wrap">
-    <a class="brand" href="/"><span class="dot"></span>Tally</a>
-    <nav class="top">
-      <a href="/">Overview</a>
-      <a href="/team">Team</a>
-      <a href="/contributor">Contributor</a>
-      <a href="/verify">Verify log</a>
-    </nav>
-  </div>
-</header>
-
-<main>
-  <div class="wrap">
+<a class="skip" href="#view">Skip to content</a>
+<div id="progress" aria-hidden="true"></div>
+<header class="site" id="site-header"></header>
+<main id="view" tabindex="-1" data-script="/js/team.js">
+<div class="wrap">
     <div class="row between">
       <div>
         <h1 id="team-name">Team</h1>
@@ -114,14 +118,8 @@
     <div class="card" id="contributors-card"></div>
   </div>
 </main>
-
-<footer class="site">
-  <div class="wrap">
-    <span>Tally · Fiber Network testnet · rules decide, not AI</span>
-    <span><a href="/verify">Public decision log</a></span>
-  </div>
-</footer>
-
-<script type="module" src="/js/team.js"></script>
+<footer class="site" id="site-footer"></footer>
+<div id="toast" role="status" aria-live="polite"></div>
+<script type="module" src="/js/shell.js"></script>
 </body>
 </html>

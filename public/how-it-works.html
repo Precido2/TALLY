@@ -1,0 +1,250 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How Tally works · Tally</title>
+<meta name="description" content="A full visual walkthrough of Tally: the rules engine, Fiber payment channels, the invoice pool, the hash-chained log and who controls what.">
+<meta name="theme-color" content="#0b7a5a">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+<link rel="manifest" href="/assets/site.webmanifest">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Tally">
+<meta property="og:title" content="How Tally works · Tally">
+<meta property="og:description" content="A full visual walkthrough of Tally: the rules engine, Fiber payment channels, the invoice pool, the hash-chained log and who controls what.">
+<meta property="og:image" content="/assets/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<script>try{var t=localStorage.getItem("tally.theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");document.documentElement.dataset.theme=t}catch(e){}</script>
+<link rel="stylesheet" href="/css/app.css">
+</head>
+<body>
+<a class="skip" href="#view">Skip to content</a>
+<div id="progress" aria-hidden="true"></div>
+<header class="site" id="site-header"></header>
+<main id="view" tabindex="-1" data-script="/js/pages/how-it-works.js">
+<div class="wrap">
+  <div class="page-head">
+    <span class="kicker">The whole system, start to finish</span>
+    <h1>How Tally works</h1>
+    <p class="lede">Tally pays contributors the moment a merged pull request passes a fixed set of public rules. This page shows every moving part: who does what, how the money moves over Fiber, and how anyone can check the decisions afterwards.</p>
+  </div>
+  <nav class="toc" aria-label="On this page">
+    <a href="#picture">The big picture</a><a href="#journey">From label to payout</a><a href="#channel">Fiber channels</a><a href="#rules">The rules</a><a href="#offline">Browser closed?</a><a href="#log">The log</a><a href="#control">Who controls what</a><a href="#safety">Safety nets</a><a href="#numbers">Measured numbers</a><a href="#glossary">Glossary</a>
+  </nav>
+
+  <section id="picture">
+    <div class="section-title"><h2>The big picture</h2><span class="small muted">Four parties, one direct payment channel</span></div>
+    <div class="dg-scroll">
+      <svg class="dg" viewBox="0 0 1000 420" role="img" aria-labelledby="dg-t dg-d">
+        <title id="dg-t">How a merged pull request becomes a Fiber payment</title>
+        <desc id="dg-d">The team sets rules in Tally. GitHub tells Tally about a merge. Tally's rules engine decides, records the decision in a hash-chained log, and the payout runner pays an invoice through the Fiber service node over a direct Fiber channel to the contributor's browser node.</desc>
+        <defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" class="arrow"/></marker></defs>
+
+        <rect class="box" x="10" y="20" width="160" height="72" rx="12"/>
+        <text class="t-title" x="26" y="48">The team</text><text class="t-muted" x="26" y="68">sets rules, sizes issues,</text><text class="t-muted" x="26" y="83">reviews and merges</text>
+
+        <rect class="box" x="10" y="170" width="160" height="104" rx="12"/>
+        <text class="t-title" x="26" y="198">GitHub</text><text class="t-muted" x="26" y="219">pull requests</text><text class="t-muted" x="26" y="235">reviews and labels</text><text class="t-muted" x="26" y="251">CI check runs</text>
+
+        <rect class="box big" x="230" y="20" width="280" height="380" rx="16"/>
+        <text class="t-title" x="250" y="48">Tally</text><text class="t-muted" x="250" y="65">the team's own server</text>
+        <rect class="box accent" x="250" y="90" width="240" height="72" rx="10"/>
+        <text class="t-title" x="266" y="118">Rules engine</text><text class="t-muted" x="266" y="138">seven fixed rules, no AI</text>
+        <rect class="box" x="250" y="185" width="240" height="72" rx="10"/>
+        <text class="t-title" x="266" y="213">Decision log</text><text class="t-muted" x="266" y="233">hash-chained, public, checkable</text>
+        <rect class="box" x="250" y="280" width="240" height="72" rx="10"/>
+        <text class="t-title" x="266" y="308">Payout runner</text><text class="t-muted" x="266" y="328">pays one ready invoice</text>
+        <text class="t-muted" x="250" y="382">caps and optional veto window apply here</text>
+
+        <rect class="box soft" x="556" y="196" width="140" height="88" rx="12"/>
+        <text class="t-title" x="570" y="224">Fiber node</text><text class="t-muted" x="570" y="244">holds the team's</text><text class="t-muted" x="570" y="260">side of the channel</text>
+
+        <rect class="box big" x="790" y="96" width="200" height="270" rx="16"/>
+        <text class="t-title" x="808" y="124">Contributor's tab</text>
+        <rect class="box" x="808" y="140" width="164" height="54" rx="10"/>
+        <text class="t-title" x="822" y="164">Invoice pool</text><text class="t-muted" x="822" y="182">ready to be paid</text>
+        <rect class="box accent" x="808" y="212" width="164" height="60" rx="10"/>
+        <text class="t-title" x="822" y="238">Fiber node</text><text class="t-muted" x="822" y="256">runs in the browser</text>
+        <rect class="box" x="808" y="290" width="164" height="54" rx="10"/>
+        <text class="t-title" x="822" y="314">Balance</text><text class="t-muted" x="822" y="332">and payout history</text>
+
+        <path class="wire" d="M170 56 H230" marker-end="url(#ah)"/>
+        <text class="t-muted" x="176" y="48">rules</text>
+
+        <path id="w-merge" class="wire flow" d="M170 222 H200 V126 H250" marker-end="url(#ah)"/>
+        <text class="t-muted" x="104" y="154" text-anchor="middle">merge event</text>
+
+        <path id="w-pay" class="wire flow" d="M490 316 H525 V240 H556" marker-end="url(#ah)"/>
+        <text class="t-muted" x="508" y="338">pay invoice</text>
+
+        <path id="w-chan" class="wire channel" d="M696 240 H808"/>
+        <text class="t-accent" x="752" y="226" text-anchor="middle">Fiber channel</text>
+        <text class="t-muted" x="752" y="262" text-anchor="middle">direct, ~0.3 s</text>
+
+        <path class="wire flow" d="M808 167 H545 V126 H490" marker-end="url(#ah)" style="stroke-dasharray:3 6"/>
+        <text class="t-muted" x="676" y="159" text-anchor="middle">registers its invoices</text>
+
+        <circle class="pkt" r="5"><animateMotion dur="3.4s" repeatCount="indefinite"><mpath href="#w-merge"/></animateMotion></circle>
+        <circle class="pkt" r="5" visibility="hidden"><set attributeName="visibility" to="visible" begin="1.7s"/><animateMotion dur="3.4s" begin="1.7s" repeatCount="indefinite"><mpath href="#w-pay"/></animateMotion></circle>
+        <circle class="pkt" r="6" visibility="hidden"><set attributeName="visibility" to="visible" begin="2.4s"/><animateMotion dur="1.6s" begin="2.4s" repeatCount="indefinite"><mpath href="#w-chan"/></animateMotion></circle>
+      </svg>
+    </div>
+    <div class="legend"><span><i></i>Fiber channel (the money)</span><span><i class="dash"></i>Information passing between parts</span><span><i class="grey"></i>Rules the team configures</span></div>
+    <p class="muted" style="margin-top:1rem;max-width:72ch">Read it left to right. GitHub tells Tally a PR was merged. The rules engine decides. If every rule passes, the payout runner uses one of the contributor's pre-made invoices and the payment travels over a channel that goes straight from the team's Fiber node to the contributor's browser. There is no bank, no invoice to chase and no on-chain transaction for each payment.</p>
+  </section>
+
+  <section class="block" id="journey">
+    <div class="section-title"><h2>From label to payout</h2><span class="small muted">Eleven steps, in order</span></div>
+    <ol class="timeline">
+      <li><span class="dot">1</span><div class="card"><h3>Size the issue <span class="who team">Team</span><span class="time">before any work</span></h3><p>A maintainer adds one size label to the issue: XS, S, M or L. That label sets the price from the public price card. GitHub records who added it and when, and only a label added by a team member before the PR was opened will ever count.</p></div></li>
+      <li><span class="dot">2</span><div class="card"><h3>Start a browser node <span class="who con">Contributor</span><span class="time">~5 seconds</span></h3><p>The contributor opens the <a href="/contributor">contributor page</a> and enters their GitHub username. A Fiber node starts inside the tab using random testnet keys that stay in that browser. Nothing is installed.</p></div></li>
+      <li><span class="dot">3</span><div class="card"><h3>Add the bond <span class="who con">Contributor</span><span class="time">one click</span></h3><p>Fiber requires the receiving side of a channel to lock a small amount of its own. One button asks the public testnet faucet for 100 test CKB. That bond is returned when the channel closes.</p></div></li>
+      <li><span class="dot">4</span><div class="card"><h3>The channel opens <span class="who auto">Automatic</span><span class="time">~2 minutes</span></h3><p>The team's Fiber node opens a payment channel to the contributor's browser node, funded by the team. When the page shows the channel as ready, the contributor can start collecting payments.</p></div></li>
+      <li><span class="dot">5</span><div class="card"><h3>The invoice pool is filled <span class="who auto">Automatic</span></h3><p>The browser creates a few invoices for every price on the card and registers them with Tally. They stay valid for seven days. This is why a payout can be sent even when the contributor's tab is closed.</p></div></li>
+      <li><span class="dot">6</span><div class="card"><h3>Open a pull request <span class="who con">Contributor</span></h3><p>The PR says <code>Closes #N</code> so Tally can find the issue and its label. It must change at least the team's minimum number of lines.</p></div></li>
+      <li><span class="dot">7</span><div class="card"><h3>Review and CI <span class="who team">Team</span></h3><p>A different person on the team's reviewer list approves the PR, and every check on the merge commit must pass. Nobody can approve their own work.</p></div></li>
+      <li><span class="dot">8</span><div class="card"><h3>The PR is merged <span class="who team">Team</span></h3><p>GitHub notifies Tally. If a notification is missed, Tally also checks the team's repositories on a short timer, so nothing is lost.</p></div></li>
+      <li><span class="dot">9</span><div class="card"><h3>The rules decide <span class="who auto">Automatic</span><span class="time">milliseconds</span></h3><p>Seven rules run. Every rule's result and reason is written to the decision log, whether the PR passes or not. If CI is still running, Tally waits instead of rejecting.</p></div></li>
+      <li><span class="dot">10</span><div class="card"><h3>The payment is sent <span class="who auto">Automatic</span><span class="time">~0.3 seconds</span></h3><p>The payout runner pays one invoice from the pool over the Fiber channel. If the team set a veto window above zero, the payout waits that long first so the team can block it.</p></div></li>
+      <li><span class="dot">11</span><div class="card"><h3>Everyone can see it <span class="who auto">Automatic</span></h3><p>The payment appears in the contributor's balance, the <a href="/activity">activity feed</a> and the <a href="/verify">verified log</a>.</p></div></li>
+    </ol>
+  </section>
+
+  <section class="block" id="channel">
+    <div class="section-title"><h2>What a Fiber channel is</h2><span class="small muted">Try it below</span></div>
+    <div class="grid three" style="margin-bottom:1.25rem">
+      <div class="card"><h3>1. Fund once</h3><p class="muted" style="margin:0">The team locks CKB into a channel with one on-chain transaction. The contributor adds their small bond.</p></div>
+      <div class="card"><h3>2. Pay many times</h3><p class="muted" style="margin:0">Each payment just moves balance from one side to the other inside the channel. No on-chain transaction, no per-payment blockchain fee.</p></div>
+      <div class="card"><h3>3. Settle once</h3><p class="muted" style="margin:0">When either side closes the channel, the final balances are paid out on-chain in one transaction.</p></div>
+    </div>
+    <div class="chan" id="chan">
+      <div class="row between"><h3 style="margin:0">Interactive channel</h3><span class="badge neutral">simulation, nothing is sent</span></div>
+      <div class="chan-bar" role="img" aria-label="Channel balance split"><div class="seg-team" id="seg-team" style="flex-grow:500">Team 500</div><div class="seg-con" id="seg-con" style="flex-grow:100">You 100</div></div>
+      <div class="chan-meta"><span>Team side (CKB)</span><span id="chan-state">Channel open · 600 CKB total</span><span>Contributor side (CKB)</span></div>
+      <div class="chan-ctl" id="chan-ctl">
+        <button type="button" data-pay="1">Merge an XS PR · 1 CKB</button>
+        <button type="button" data-pay="2">Merge an S PR · 2 CKB</button>
+        <button type="button" data-pay="5">Merge an M PR · 5 CKB</button>
+        <button type="button" data-pay="10">Merge an L PR · 10 CKB</button>
+        <button type="button" class="secondary" data-act="close">Close channel</button>
+        <button type="button" class="ghost btn" data-act="reset">Reset</button>
+      </div>
+      <div class="chan-stats">
+        <div class="stat"><div class="label">Payments</div><div class="value" id="c-n">0</div></div>
+        <div class="stat"><div class="label">Paid so far</div><div class="value" id="c-sum">0</div><div class="sub">CKB</div></div>
+        <div class="stat"><div class="label">On-chain transactions</div><div class="value" id="c-tx">1</div><div class="sub" id="c-tx-sub">just the opening one</div></div>
+        <div class="stat"><div class="label">Fee per payment</div><div class="value">0</div><div class="sub">CKB</div></div>
+      </div>
+      <div class="chan-log" id="chan-log" aria-live="polite"><span>Press a button to merge a pull request and watch the balance move.</span></div>
+    </div>
+    <p class="tiny muted" style="margin-top:.75rem">Sizes use the default price card. The real card is set by each team on the <a href="/pricing">price card page</a>. The default channel here is a 500 CKB team contribution plus a 100 CKB contributor bond.</p>
+  </section>
+
+  <section class="block" id="rules">
+    <div class="section-title"><h2>The seven rules</h2><a href="/simulator">Test a PR in the simulator</a></div>
+    <p class="muted" style="max-width:68ch">A payment is created only if every rule passes. Each rule is a small, separate check, and its result is logged with a plain-language reason.</p>
+    <div class="grid two">
+      <div class="card rule-card"><span class="num">1</span><h3>Merged to the right place</h3><p>The PR was merged into the default branch of a repository on the team's allowlist. <code>merged_into_allowlisted_repo</code></p></div>
+      <div class="card rule-card"><span class="num">2</span><h3>CI is green</h3><p>Every check on the merge commit passed, was neutral or was skipped. No checks at all counts as a fail. <code>ci_green_on_merge_commit</code></p></div>
+      <div class="card rule-card"><span class="num">3</span><h3>A real second pair of eyes</h3><p>Someone other than the author, and on the team's reviewer list, approved it. A later change request cancels the approval. <code>approved_by_team_reviewer</code></p></div>
+      <div class="card rule-card"><span class="num">4</span><h3>Real work, not a repeat</h3><p>It changes at least the minimum number of lines and is not an identical diff to a PR already paid. <code>min_changed_lines</code> · <code>not_duplicate_diff</code></p></div>
+      <div class="card rule-card"><span class="num">5</span><h3>Price set before the work</h3><p>The size label came from a team member before the PR opened. Labels added later or by outsiders are ignored, and two different sizes conflict. <code>price_from_card_before_work</code></p></div>
+      <div class="card rule-card"><span class="num">6</span><h3>Under the caps</h3><p>The contributor's daily cap and the channel's total cap are not exceeded, counting payments already in flight. <code>daily_cap</code> · <code>total_cap</code></p></div>
+      <div class="card rule-card"><span class="num">7</span><h3>Optional veto window</h3><p>If the team sets minutes above zero, the payout waits so the team can block it. The longer the window, the less instant the payment. <code>veto window</code></p></div>
+    </div>
+  </section>
+
+  <section class="block" id="offline">
+    <div class="section-title"><h2>What if the browser is closed?</h2></div>
+    <div class="grid two">
+      <div class="card"><h3>The pool is the answer</h3><p class="muted">Before any PR is merged, the contributor's browser creates invoices and hands them to Tally. At merge time Tally does not need the contributor to be present to start the payment. It needs the contributor's node to be reachable to <em>deliver</em> it.</p><p class="muted" style="margin:0">If it is not reachable, the payout waits as <code>awaiting_contributor</code> and is sent when the page reconnects. Invoices last seven days.</p></div>
+      <div class="card"><h3>The life of a payout</h3>
+        <div class="states" style="margin-bottom:.75rem"><span class="pill">approved</span><span class="arrow-s">→</span><span class="pill warn">queued_veto</span><span class="arrow-s">→</span><span class="pill warn">due</span><span class="arrow-s">→</span><span class="pill warn">paying</span><span class="arrow-s">→</span><span class="pill good">paid</span></div>
+        <div class="states"><span class="pill warn">awaiting_contributor</span><span class="pill bad">failed</span><span class="pill bad">vetoed</span></div>
+        <p class="small muted" style="margin:.9rem 0 0"><code>queued_veto</code> only appears when the team uses a veto window. A <code>failed</code> payout can be retried by the team. A PR that fails a rule is simply <span class="badge bad">rejected</span> and never becomes a payout.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="block" id="log">
+    <div class="section-title"><h2>A log nobody can quietly edit</h2><a href="/verify">Verify it yourself</a></div>
+    <p class="muted" style="max-width:70ch">Each entry stores the SHA-256 hash of the entry before it. Change anything in the past and every hash after it stops matching. The verify page recomputes the whole chain in your own browser, so you do not have to trust the server.</p>
+    <div class="chain" id="chain">
+      <div class="blk" id="blk-1"><b>#41 evaluation</b>acme/web#127 · rejected<span class="hash">prev <span class="prev">0000…0000</span></span><span class="hash">hash <span id="h41">9f2c…a17e</span></span></div>
+      <div class="blk" id="blk-2"><b>#42 evaluation</b>acme/web#128 · passed<span class="hash">prev <span class="prev" id="p42">9f2c…a17e</span></span><span class="hash">hash 3be0…55d2</span></div>
+      <div class="blk" id="blk-3"><b>#43 payout</b>2 CKB to @maria<span class="hash">prev <span class="prev">3be0…55d2</span></span><span class="hash">hash c81a…09f4</span></div>
+    </div>
+    <div class="row" style="margin-top:1rem"><button type="button" class="secondary small" id="tamper">Edit entry #41</button><span class="small muted" id="tamper-msg">Example hashes, shortened. Press the button to see what tampering looks like.</span></div>
+  </section>
+
+  <section class="block" id="control">
+    <div class="section-title"><h2>Who controls what</h2></div>
+    <div class="card table-wrap who-table" style="padding:.5rem">
+      <table>
+        <thead><tr><th>Action</th><th>Who</th><th>Can it be changed later?</th></tr></thead>
+        <tbody>
+          <tr><td>Set the price card, caps and reviewers</td><td>The team's admin</td><td>Yes, and every change is written to the log</td></tr>
+          <tr><td>Size an issue</td><td>A team member, before work starts</td><td>Late changes are ignored by the rules</td></tr>
+          <tr><td>Approve a PR</td><td>A listed reviewer who is not the author</td><td>A later change request cancels it</td></tr>
+          <tr><td>Decide if a payout happens</td><td>The rules, not a person and not AI</td><td>Only by changing the visible rules</td></tr>
+          <tr><td>Block a payout</td><td>The team, only inside a veto window</td><td>No, once the window has closed</td></tr>
+          <tr><td>Receive the payment</td><td>The contributor's own browser node</td><td>Settles to the contributor when the channel closes</td></tr>
+          <tr><td>Close the channel</td><td>Either side</td><td>Final balances are paid out on-chain</td></tr>
+          <tr><td>Check any decision</td><td>Anyone</td><td>The log is public and verifiable</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="block" id="safety">
+    <div class="section-title"><h2>Safety nets</h2></div>
+    <div class="grid three">
+      <div class="card"><h3>Hard caps</h3><p class="muted" style="margin:0">A daily cap per contributor and a total cap per channel. Amounts already paid or in flight count against them.</p></div>
+      <div class="card"><h3>Human guard</h3><p class="muted" style="margin:0">A PR needs approval from someone else on the reviewer list, so AI-written or self-approved work cannot pay itself.</p></div>
+      <div class="card"><h3>Locked prices</h3><p class="muted" style="margin:0">The size label must exist before the PR opens. Nobody can raise or lower the price after the work is done.</p></div>
+      <div class="card"><h3>No double pay</h3><p class="muted" style="margin:0">Each diff is hashed. A PR whose diff matches one already paid is turned down.</p></div>
+      <div class="card"><h3>Walk away</h3><p class="muted" style="margin:0">A contributor can close the channel at any time and the balance settles back to them.</p></div>
+      <div class="card"><h3>Testnet only</h3><p class="muted" style="margin:0">Tally runs on Fiber testnet with test CKB. No real money moves until mainnet.</p></div>
+    </div>
+    <div class="note warn" style="margin-top:1rem"><strong>Known limit.</strong> Today the GitHub username is typed in by the contributor, so someone could claim another person's login. Binding it to GitHub sign-in is the next planned step.</div>
+  </section>
+
+  <section class="block" id="numbers">
+    <div class="section-title"><h2>Measured numbers</h2><span class="small muted">Testnet, on a local machine. Yours will vary.</span></div>
+    <div class="grid four">
+      <div class="stat"><div class="label">Payment, end to end</div><div class="value">333 ms</div><div class="sub">send to confirmed, fee 0</div></div>
+      <div class="stat"><div class="label">Browser node start</div><div class="value">3.5–5 s</div><div class="sub">inside the page</div></div>
+      <div class="stat"><div class="label">Channel opens</div><div class="value">~2 min</div><div class="sub">once per contributor</div></div>
+      <div class="stat"><div class="label">Per-payment fee</div><div class="value">0 CKB</div><div class="sub">no on-chain tx per payment</div></div>
+    </div>
+  </section>
+
+  <section class="block" id="glossary">
+    <div class="section-title"><h2>Glossary</h2></div>
+    <dl class="glossary card" style="margin:0;padding-top:.5rem">
+      <dt>Fiber</dt><dd>A payment channel network built on Nervos CKB. It lets two parties send many small payments directly, off-chain.</dd>
+      <dt>CKB</dt><dd>The token of the Nervos network. Tally uses testnet CKB, which has no monetary value.</dd>
+      <dt>Payment channel</dt><dd>A shared balance two parties lock once. Payments move the balance between them and only the final result is settled on-chain.</dd>
+      <dt>Invoice</dt><dd>A single-use request for a specific amount that the contributor's node creates in advance.</dd>
+      <dt>Browser node</dt><dd>The contributor's own Fiber node, running in the page as WebAssembly.</dd>
+      <dt>Bond</dt><dd>The small amount the contributor's side must lock to accept a channel. It is returned on close.</dd>
+      <dt>Size label</dt><dd>XS, S, M or L, set on an issue by the team before work starts. It decides the price.</dd>
+      <dt>Veto window</dt><dd>An optional delay, in minutes, during which the team can block a payout.</dd>
+      <dt>Hash chain</dt><dd>A list where each entry includes the fingerprint of the previous one, so any edit to history is detectable.</dd>
+    </dl>
+  </section>
+
+  <section class="block center">
+    <h2 style="font-size:1.7rem">Now see it with your own PR</h2>
+    <p class="muted">Check your odds in the simulator, or start a node and wait for your first payment.</p>
+    <div class="row" style="justify-content:center"><a class="btn large" href="/simulator">Open the simulator</a><a class="btn large secondary" href="/how-to-use">Step-by-step guide</a></div>
+  </section>
+</div>
+</main>
+<footer class="site" id="site-footer"></footer>
+<div id="toast" role="status" aria-live="polite"></div>
+<script type="module" src="/js/shell.js"></script>
+</body>
+</html>

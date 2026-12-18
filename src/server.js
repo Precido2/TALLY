@@ -142,7 +142,7 @@ function requireAdmin(req, res) {
   return true;
 }
 
-const MIME = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8", ".svg": "image/svg+xml", ".json": "application/json", ".ico": "image/x-icon" };
+const MIME = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8", ".svg": "image/svg+xml", ".json": "application/json", ".ico": "image/x-icon", ".png": "image/png", ".webmanifest": "application/manifest+json" };
 
 function serveFile(res, path, cache = "no-store") {
   if (!existsSync(path) || !statSync(path).isFile()) {
@@ -461,7 +461,7 @@ async function handler(req, res) {
     if (method !== "GET" && method !== "HEAD") return send(res, 405, "Method not allowed");
 
     // pages
-    const pages = { "/": "index.html", "/team": "team.html", "/contributor": "contributor.html", "/verify": "verify.html", "/log": "verify.html", "/how-to-use": "how-to-use.html", "/simulator": "simulator.html", "/pricing": "pricing.html", "/faq": "faq.html", "/self-host": "self-host.html", "/activity": "activity.html" };
+    const pages = { "/": "index.html", "/team": "team.html", "/contributor": "contributor.html", "/verify": "verify.html", "/log": "verify.html", "/how-to-use": "how-to-use.html", "/simulator": "simulator.html", "/pricing": "pricing.html", "/faq": "faq.html", "/self-host": "self-host.html", "/activity": "activity.html", "/how-it-works": "how-it-works.html", "/hosting": "hosting.html", "/favicon.svg": "favicon.svg", "/favicon.ico": "favicon.ico" };
     if (pages[path]) return serveFile(res, join(PUBLIC_DIR, pages[path]));
 
     // vendor files served straight from node_modules
@@ -479,6 +479,11 @@ async function handler(req, res) {
       return serveFile(res, join(PUBLIC_DIR, rel));
     }
 
+    if (!res.headersSent && (req.headers.accept || "").includes("text/html")) {
+      res.writeHead(404, { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" });
+      res.end(readFileSync(join(PUBLIC_DIR, "404.html")));
+      return;
+    }
     send(res, 404, "Not found");
   } catch (err) {
     log("request error:", err.stack || err.message);
